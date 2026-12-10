@@ -1,0 +1,1025 @@
+{
+  "generated_from": [
+    "agent/tools/policy.py",
+    "contracts/golden/tools.json"
+  ],
+  "tools": [
+    {
+      "name": "add_memory",
+      "description": "",
+      "parameters": {},
+      "read_only": false,
+      "risk_level": "medium",
+      "requires_approval": false,
+      "required_scopes": [
+        "memory.write"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": false,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "approve_memory",
+      "description": "",
+      "parameters": {},
+      "read_only": false,
+      "risk_level": "medium",
+      "requires_approval": false,
+      "required_scopes": [
+        "memory.manage"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": false,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "archive_memory",
+      "description": "",
+      "parameters": {},
+      "read_only": false,
+      "risk_level": "high",
+      "requires_approval": false,
+      "required_scopes": [
+        "memory.manage"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": false,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "bash",
+      "description": "Run a shell command.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "cwd": {
+            "type": "string"
+          },
+          "run_in_background": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "command"
+        ]
+      },
+      "read_only": false,
+      "risk_level": "high",
+      "requires_approval": true,
+      "required_scopes": [
+        "shell.execute"
+      ],
+      "timeout_seconds": 120,
+      "idempotent": false,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "cancel_cron",
+      "description": "",
+      "parameters": {},
+      "read_only": false,
+      "risk_level": "medium",
+      "requires_approval": false,
+      "required_scopes": [
+        "cron.write"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": false,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "claim_task",
+      "description": "",
+      "parameters": {},
+      "read_only": false,
+      "risk_level": "low",
+      "requires_approval": false,
+      "required_scopes": [
+        "task.write"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": false,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "compact",
+      "description": "",
+      "parameters": {},
+      "read_only": false,
+      "risk_level": "low",
+      "requires_approval": false,
+      "required_scopes": [
+        "context.write"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": false,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "complete_task",
+      "description": "",
+      "parameters": {},
+      "read_only": false,
+      "risk_level": "low",
+      "requires_approval": false,
+      "required_scopes": [
+        "task.write"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": false,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "cpu_usage",
+      "description": "Check CPU usage (mpstat or top). Use this when system is slow or CPU bound.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "create_task",
+      "description": "",
+      "parameters": {},
+      "read_only": false,
+      "risk_level": "low",
+      "requires_approval": false,
+      "required_scopes": [
+        "task.write"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": false,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "delete_memory",
+      "description": "",
+      "parameters": {},
+      "read_only": false,
+      "risk_level": "high",
+      "requires_approval": false,
+      "required_scopes": [
+        "memory.manage"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": false,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "disk_io",
+      "description": "Check disk IO statistics (iostat or vmstat). Use this when disk performance is a bottleneck.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "disk_usage",
+      "description": "Check disk space usage across all mounts (df -h). Use this for routine inspection or when disk full errors occur.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "edit_file",
+      "description": "Replace exact text in a file once.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "new_text": {
+            "type": "string"
+          },
+          "old_text": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "old_text",
+          "new_text"
+        ]
+      },
+      "read_only": false,
+      "risk_level": "medium",
+      "requires_approval": false,
+      "required_scopes": [
+        "filesystem.write"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": false,
+      "sandbox_required": true,
+      "origin": "builtin"
+    },
+    {
+      "name": "get_task",
+      "description": "",
+      "parameters": {},
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "task.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "glob",
+      "description": "Find files matching a glob pattern.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pattern"
+        ]
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "filesystem.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": true,
+      "origin": "builtin"
+    },
+    {
+      "name": "http_check",
+      "description": "Check an HTTP endpoint: returns status code and latency. Use this for health checks instead of curl via bash.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "timeout": {
+            "type": "integer"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "list_background_tasks",
+      "description": "",
+      "parameters": {},
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "background.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "list_cron_logs",
+      "description": "",
+      "parameters": {},
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "cron.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "list_crons",
+      "description": "",
+      "parameters": {},
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "cron.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "list_skills",
+      "description": "",
+      "parameters": {},
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "skill.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "list_tasks",
+      "description": "",
+      "parameters": {},
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "task.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "load_skill",
+      "description": "",
+      "parameters": {},
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "skill.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "memory_usage",
+      "description": "Check memory usage (free -h). Use this when OOM or memory leak is suspected.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "network_interfaces",
+      "description": "Show network interface configuration (ip addr). Use this to check IP, subnet, interface status.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "ping_host",
+      "description": "Ping a host to test network connectivity. Use this to diagnose network issues.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "host": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "host"
+        ]
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "port_listen",
+      "description": "Show listening ports (ss -tlnp). Use this to check which services are listening on which ports.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "process_search",
+      "description": "Search processes by name (pgrep). Use this to check if a specific process is running.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "process_top",
+      "description": "List top processes sorted by CPU usage (ps aux). Use this to find resource-hungry processes.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": []
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "read_file",
+      "description": "Read file contents.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "filesystem.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": true,
+      "origin": "builtin"
+    },
+    {
+      "name": "restore_memory",
+      "description": "",
+      "parameters": {},
+      "read_only": false,
+      "risk_level": "medium",
+      "requires_approval": false,
+      "required_scopes": [
+        "memory.manage"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": false,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "schedule_cron",
+      "description": "",
+      "parameters": {},
+      "read_only": false,
+      "risk_level": "high",
+      "requires_approval": false,
+      "required_scopes": [
+        "cron.write"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": false,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "search_memory",
+      "description": "",
+      "parameters": {},
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "memory.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "service_status",
+      "description": "Check systemd service status (e.g. nginx, docker, sshd). Use this to diagnose service failures.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "service"
+        ]
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "spawn_subagent",
+      "description": "",
+      "parameters": {},
+      "read_only": false,
+      "risk_level": "high",
+      "requires_approval": false,
+      "required_scopes": [
+        "agent.execute"
+      ],
+      "timeout_seconds": 900,
+      "idempotent": false,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "system_info",
+      "description": "Get system basic info: uptime, kernel version, OS release. Use this for quick system overview.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "system_logs",
+      "description": "View system logs (journalctl). Use this to diagnose service crashes or system errors.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "integer"
+          },
+          "service": {
+            "type": "string"
+          }
+        },
+        "required": []
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "target_deploy",
+      "description": "Run the active project's configured deploy command and verify its health endpoint. Requires approval.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "read_only": false,
+      "risk_level": "critical",
+      "requires_approval": true,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 600,
+      "idempotent": false,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "target_edit_file",
+      "description": "Replace exact old_text in a target file with new_text. Requires approval, rejects ambiguous multi-match edits unless replace_all=true, and creates a backup by default.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "backup": {
+            "type": "boolean",
+            "default": true
+          },
+          "new_text": {
+            "type": "string"
+          },
+          "old_text": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "replace_all": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "path",
+          "old_text",
+          "new_text"
+        ]
+      },
+      "read_only": false,
+      "risk_level": "medium",
+      "requires_approval": true,
+      "required_scopes": [
+        "filesystem.write"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": false,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "target_glob",
+      "description": "Find files using a relative glob inside the active project root. Read-only.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer"
+          },
+          "pattern": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pattern"
+        ]
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "target_http",
+      "description": "Check the active target's health URL, or an explicitly supplied HTTP(S) URL. Read-only.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": []
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "target_list_files",
+      "description": "List files inside the active project root. Read-only and confined to the selected target directory.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": []
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "target_logs",
+      "description": "Read the newest N lines from the active target's configured log file or systemd service. Use `path` for a non-default log and `lines` for a tail-style read. Prefer this over bash cat/tail/wc. Read-only.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "integer"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": []
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "target_read_file",
+      "description": "Read a text file inside the active project root. Sensitive files such as .env and private keys are blocked. Read-only.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "target_restart",
+      "description": "Restart the active project's configured service. Requires approval.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "read_only": false,
+      "risk_level": "high",
+      "requires_approval": true,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 180,
+      "idempotent": false,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "target_status",
+      "description": "Inspect the active project target: service status, health endpoint, processes, and listening ports. Read-only.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "read_only": true,
+      "risk_level": "read_only",
+      "requires_approval": false,
+      "required_scopes": [
+        "ops.read"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": true,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "target_write_file",
+      "description": "Write a UTF-8 text file inside the active project root. This is a mutating operation and requires user approval. A backup is created under DATA_DIR/.target_backups by default.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "backup": {
+            "type": "boolean",
+            "default": true
+          },
+          "content": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      },
+      "read_only": false,
+      "risk_level": "medium",
+      "requires_approval": true,
+      "required_scopes": [
+        "filesystem.write"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": false,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "update_memory",
+      "description": "",
+      "parameters": {},
+      "read_only": false,
+      "risk_level": "medium",
+      "requires_approval": false,
+      "required_scopes": [
+        "memory.write"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": false,
+      "sandbox_required": false,
+      "origin": "builtin"
+    },
+    {
+      "name": "write_file",
+      "description": "Write content to a file.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      },
+      "read_only": false,
+      "risk_level": "medium",
+      "requires_approval": false,
+      "required_scopes": [
+        "filesystem.write"
+      ],
+      "timeout_seconds": 30,
+      "idempotent": false,
+      "sandbox_required": true,
+      "origin": "builtin"
+    }
+  ]
+}

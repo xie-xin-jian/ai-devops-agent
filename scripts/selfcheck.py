@@ -184,6 +184,26 @@ def check_db_schema() -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def check_tool_catalog() -> None:
+    """``app/tools/catalog.json`` 必须与旧 policy 表 + golden schema 完全一致（零依赖）。"""
+
+    from app.tools import DEFERRED_SCHEMAS, all_tools, tool_count
+
+    assert tool_count() == 49, tool_count()
+    assert len(DEFERRED_SCHEMAS) == 21, DEFERRED_SCHEMAS
+    assert {spec.name for spec in all_tools() if not spec.has_schema} == set(DEFERRED_SCHEMAS)
+
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "tool_catalog.py"), "--check"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=120,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def check_api_composition() -> None:
     """组合根必须复用 legacy app 的路由对象，而不是重新注册一遍（零依赖静态断言）。"""
 
@@ -208,6 +228,7 @@ def main() -> int:
         ("settings-parity", check_settings_parity),
         ("events", check_events),
         ("db-schema", check_db_schema),
+        ("tool-catalog", check_tool_catalog),
         ("api-composition", check_api_composition),
         ("contracts", check_contract_surface),
     ]
