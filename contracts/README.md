@@ -9,7 +9,7 @@ decision (then regenerate in the same PR and explain why).
 | --- | --- | --- |
 | `golden/tools.json` | `agent/tools/*.py`, `agent/targets/tools.py` | tool names, descriptions, required args, property schemas |
 | `golden/events.json` | `agent/core/*.py` (`Dict` with a string `type`) | SSE event types and their payload fields |
-| `golden/routes.json` | `api/routes/*.py`, `api/app.py` | method + path + handler for all 52 routes |
+| `golden/routes.json` | `api/routes/*.py`, `api/main.py` | method + path + handler for all 52 routes |
 | `golden/config.json` | `agent/platform/config.py` | every env var the code reads, with its default |
 | `golden/schema.json` | `agent/persistence/models.py` (AST) | 19 tables, column names/types/nullability/PK/FK, table-level unique constraints & indexes |
 | `golden/manifest.json` | — | sha256 of `tools/events/routes/config` above (schema.json has its own gate, see below) |
@@ -27,6 +27,19 @@ python scripts/contract_surface.py --check    # CI: fail if goldens are stale
 python scripts/contract_surface.py --print tools
 ```
 
+## Executable suite
+
+```bash
+python tests/run_contracts.py      # 5 modules / 18 cases; zero third-party deps
+python tests/run_contracts.py -k events
+```
+
+Beyond the hash gate, semantic contracts live in `tests/test_contract_*.py`:
+event vocabulary vs `app.platform.events`, `.env.example` keys vs `Settings`
+(AST, no pydantic needed), route uniqueness/sources/inline-SSE endpoints. Modules
+that need fastapi/pydantic are skipped with `SKIP` instead of failing, so the
+suite stays runnable on a bare interpreter.
+
 ## Rules
 
 1. **Never hand-edit** `golden/*.json`; regenerate and review the diff.
@@ -35,6 +48,6 @@ python scripts/contract_surface.py --print tools
 3. `tests/contracts/test_golden_snapshot.py` runs `--check` and
    `tests/contracts/test_tool_parity.py` compares the *legacy* tool list with the
    *new* registry once it exists, so a tool silently dropped in the migration fails CI.
-4. Five `*_SCHEMAS` aggregates are listed in `manifest.json.unresolved`: they are
+4. Five `*_SCHEMAS` aggregates are listed under `unresolved` in `tools.json`: they are
    built by concatenating named lists and cannot be read as literals. Their concrete
    entries **are** captured individually, which is what parity is checked against.
