@@ -1,0 +1,105 @@
+{
+  "updated": "2026-12-10",
+  "baseline": "ai-devops-agent-重构方案.md §5 工期中位数（人日，5 天/周）",
+  "phases": [
+    {
+      "id": "P0",
+      "name": "安全网：契约快照/事件/DB 接缝/API 组合根/契约套件",
+      "days": 4.0,
+      "done": 0.8,
+      "note": "1a–1e 代码全部完成；剩部署面 uvicorn 切换 + 有网 pytest 验收",
+      "items": [
+        {"id": "1a", "label": "golden 契约快照 + selfcheck 闸门", "done": true},
+        {"id": "1b", "label": "类型化事件 + SSE 编解码 + 可回放总线", "done": true},
+        {"id": "1c", "label": "app/db 接缝 + 19 表登记 + schema 快照", "done": true},
+        {"id": "1d", "label": "app/api 组合根（复用路由对象，零行为变更）", "done": true},
+        {"id": "1e", "label": "可执行契约套件（18 用例）", "done": true},
+        {"id": "1f", "label": "部署面 uvicorn 目标切换（需容器）", "done": false},
+        {"id": "1g", "label": "有网环境全量 pytest 验收", "done": false}
+      ]
+    },
+    {
+      "id": "P1",
+      "name": "工具层类型化（Pydantic AI 工具定义替换手写 Schema）",
+      "days": 8.75,
+      "done": 0.0,
+      "items": [
+        {"id": "2a", "label": "工具契约层 + run_context 适配", "done": false},
+        {"id": "2b", "label": "工具逐批迁移（ops/cluster/file/shell/memory...）", "done": false},
+        {"id": "2c", "label": "参数校验回灌与策略/审批钩子", "done": false}
+      ]
+    },
+    {
+      "id": "P2",
+      "name": "主循环换 Pydantic AI（真流式、原生 usage、错误恢复）",
+      "days": 12.5,
+      "done": 0.0,
+      "items": [
+        {"id": "3a", "label": "Agent 装配 + 模型路由/降级", "done": false},
+        {"id": "3b", "label": "SSE 消费改造（历史先发后流 + Last-Event-ID 续传）", "done": false},
+        {"id": "3c", "label": "上下文压缩/重复守卫/修复迁到框架能力", "done": false}
+      ]
+    },
+    {
+      "id": "P3",
+      "name": "审批去阻塞（Deferred Tools + DB 状态）",
+      "days": 8.75,
+      "done": 0.0,
+      "items": [
+        {"id": "4a", "label": "审批状态机迁 DB + 并发 CAS", "done": false},
+        {"id": "4b", "label": "deferred 工具 + 恢复入口", "done": false},
+        {"id": "4c", "label": "跨进程/重启/多实例测试", "done": false}
+      ]
+    },
+    {
+      "id": "P4",
+      "name": "运行态与编排迁 DBOS（workflow/step、Postgres 队列与 cron）",
+      "days": 12.5,
+      "done": 0.0,
+      "items": [
+        {"id": "5a", "label": "orchestration 四模块迁 workflow/step", "done": false},
+        {"id": "5b", "label": "验收点 + exactly-once + 队列/cron", "done": false},
+        {"id": "5c", "label": "崩溃恢复与多实例演练", "done": false}
+      ]
+    },
+    {
+      "id": "P5",
+      "name": "MCP / 记忆 / 技能换框架实现",
+      "days": 7.5,
+      "done": 0.0,
+      "items": [
+        {"id": "6a", "label": "MCP Client/Server 合规 + 超时/重连", "done": false},
+        {"id": "6b", "label": "记忆检索/治理收敛", "done": false},
+        {"id": "6c", "label": "技能加载与工具化", "done": false}
+      ]
+    },
+    {
+      "id": "P6",
+      "name": "评估换骨架（结构化用例 + 多 trial + 成本）",
+      "days": 8.75,
+      "done": 0.0,
+      "items": [
+        {"id": "7a", "label": "用例 schema/YAML 收敛", "done": false},
+        {"id": "7b", "label": "runner 迁移 + 报告产物兼容", "done": false}
+      ]
+    },
+    {
+      "id": "P7",
+      "name": "前端现代化（可选）",
+      "days": 12.5,
+      "done": 0.0,
+      "items": [
+        {"id": "8a", "label": "前端框架与组件库落地", "done": false}
+      ]
+    },
+    {
+      "id": "T",
+      "name": "多租户轨 T（并入主线的增量）",
+      "days": 7.5,
+      "done": 0.0,
+      "items": [
+        {"id": "Ta", "label": "租户边界落到新框架层", "done": false}
+      ]
+    }
+  ]
+}
