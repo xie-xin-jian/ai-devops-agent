@@ -152,12 +152,45 @@ def check_contract_surface() -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def check_db_schema() -> None:
+    """``app.db`` 登记表与旧模型一致，且 schema 快照没有漂移（零依赖）。"""
+
+    import ast
+
+    from app.db import models
+
+    source = (ROOT / "agent" / "persistence" / "models.py").read_text(encoding="utf-8-sig")
+    legacy: list[str] = []
+    for node in ast.parse(source).body:
+        if not isinstance(node, ast.ClassDef):
+            continue
+        for statement in node.body:
+            if isinstance(statement, ast.Assign) and any(
+                isinstance(target, ast.Name) and target.id == "__tablename__"
+                for target in statement.targets
+            ):
+                legacy.append(statement.value.value)
+    assert len(legacy) == 19, legacy
+    assert tuple(legacy) == models.TABLES, "app.db.models.TABLES 与旧模型表清单不一致"
+
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "schema_snapshot.py"), "--check"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=120,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def main() -> int:
     checks = [
         ("sse", check_sse),
         ("errors", check_errors),
         ("settings-parity", check_settings_parity),
         ("events", check_events),
+        ("db-schema", check_db_schema),
         ("contracts", check_contract_surface),
     ]
     failed = 0

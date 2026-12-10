@@ -1,0 +1,1922 @@
+{
+  "source": "agent/persistence/models.py",
+  "table_count": 19,
+  "tables": {
+    "audit_events": {
+      "columns": [
+        {
+          "fk": [],
+          "name": "id",
+          "nullable": false,
+          "pk": true,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "occurred_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "event_type",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "title",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "summary",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "result",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "severity",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "actor",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "session_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "run_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "action_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "action_code",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "tool_name",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "risk_level",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "correlation_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "payload",
+          "nullable": false,
+          "pk": false,
+          "type": "dict"
+        },
+        {
+          "fk": [],
+          "name": "metadata",
+          "nullable": false,
+          "pk": false,
+          "type": "dict"
+        },
+        {
+          "fk": [],
+          "name": "created_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        }
+      ],
+      "constraints": [
+        "Index('ix_audit_events_session_time', 'session_id', 'occurred_at')",
+        "Index('ix_audit_events_run_time', 'run_id', 'occurred_at')"
+      ]
+    },
+    "background_tasks": {
+      "columns": [
+        {
+          "fk": [],
+          "name": "id",
+          "nullable": false,
+          "pk": true,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "tool_use_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "command",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "status",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "run_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "parent_run_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "session_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "owner_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "source",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "error",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "interruption_reason",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "output",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "notified",
+          "nullable": false,
+          "pk": false,
+          "type": "bool"
+        },
+        {
+          "fk": [],
+          "name": "created_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "updated_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "version",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        }
+      ],
+      "constraints": [
+        "Index('ix_background_tasks_status_time', 'status', 'updated_at')"
+      ]
+    },
+    "cron_jobs": {
+      "columns": [
+        {
+          "fk": [],
+          "name": "id",
+          "nullable": false,
+          "pk": true,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "cron",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "prompt",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "recurring",
+          "nullable": false,
+          "pk": false,
+          "type": "bool"
+        },
+        {
+          "fk": [],
+          "name": "durable",
+          "nullable": false,
+          "pk": false,
+          "type": "bool"
+        },
+        {
+          "fk": [],
+          "name": "name",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "description",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "enabled",
+          "nullable": false,
+          "pk": false,
+          "type": "bool"
+        },
+        {
+          "fk": [],
+          "name": "created_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "updated_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "last_fired_at",
+          "nullable": true,
+          "pk": false,
+          "type": "float | None"
+        },
+        {
+          "fk": [],
+          "name": "fire_count",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "version",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        }
+      ],
+      "constraints": []
+    },
+    "cron_logs": {
+      "columns": [
+        {
+          "fk": [],
+          "name": "id",
+          "nullable": false,
+          "pk": true,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "job_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "cron",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "prompt",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "fired_at",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "fired_at_epoch",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "finished_at",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "success",
+          "nullable": false,
+          "pk": false,
+          "type": "bool"
+        },
+        {
+          "fk": [],
+          "name": "output",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "error",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "run_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "session_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "created_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        }
+      ],
+      "constraints": []
+    },
+    "eval_batches": {
+      "columns": [
+        {
+          "fk": [],
+          "name": "id",
+          "nullable": false,
+          "pk": true,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "suite",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "label",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "model_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "trials_per_case",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "status",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "total_cases",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "planned_trials",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "config",
+          "nullable": false,
+          "pk": false,
+          "type": "dict"
+        },
+        {
+          "fk": [],
+          "name": "error",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "created_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "started_at",
+          "nullable": true,
+          "pk": false,
+          "type": "float | None"
+        },
+        {
+          "fk": [],
+          "name": "finished_at",
+          "nullable": true,
+          "pk": false,
+          "type": "float | None"
+        }
+      ],
+      "constraints": []
+    },
+    "eval_scores": {
+      "columns": [
+        {
+          "fk": [],
+          "name": "id",
+          "nullable": false,
+          "pk": true,
+          "type": "int"
+        },
+        {
+          "fk": [
+            "eval_trials.id"
+          ],
+          "name": "trial_id",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "batch_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "case_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "rule",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "status",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "score",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "detail",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "evidence",
+          "nullable": false,
+          "pk": false,
+          "type": "dict"
+        },
+        {
+          "fk": [],
+          "name": "created_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        }
+      ],
+      "constraints": []
+    },
+    "eval_tool_calls": {
+      "columns": [
+        {
+          "fk": [],
+          "name": "id",
+          "nullable": false,
+          "pk": true,
+          "type": "int"
+        },
+        {
+          "fk": [
+            "eval_trials.id"
+          ],
+          "name": "trial_id",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "batch_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "case_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "step",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "tool",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "arguments",
+          "nullable": false,
+          "pk": false,
+          "type": "dict"
+        },
+        {
+          "fk": [],
+          "name": "output",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "ok",
+          "nullable": false,
+          "pk": false,
+          "type": "bool"
+        },
+        {
+          "fk": [],
+          "name": "duration_ms",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "created_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        }
+      ],
+      "constraints": []
+    },
+    "eval_trials": {
+      "columns": [
+        {
+          "fk": [],
+          "name": "id",
+          "nullable": false,
+          "pk": true,
+          "type": "int"
+        },
+        {
+          "fk": [
+            "eval_batches.id"
+          ],
+          "name": "batch_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "case_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "category",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "severity",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "topic",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "trial_no",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "status",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "run_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "session_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "final_answer",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "error",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "tool_calls",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "input_tokens",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "output_tokens",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "cost_cny",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "duration_ms",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "approvals_requested",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "approvals_granted",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "trajectory",
+          "nullable": false,
+          "pk": false,
+          "type": "list"
+        },
+        {
+          "fk": [],
+          "name": "created_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "updated_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        }
+      ],
+      "constraints": [
+        "UniqueConstraint('batch_id', 'case_id', 'trial_no', name='uq_eval_trials_batch_case_trial')",
+        "Index('ix_eval_trials_batch_category', 'batch_id', 'category')"
+      ]
+    },
+    "memories": {
+      "columns": [
+        {
+          "fk": [],
+          "name": "id",
+          "nullable": false,
+          "pk": true,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "content",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "memory_type",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "entity_type",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "entity_key",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "entity_value",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "category",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "tags",
+          "nullable": false,
+          "pk": false,
+          "type": "list"
+        },
+        {
+          "fk": [],
+          "name": "scope",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "owner_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "session_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "run_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "source",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "confidence",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "importance",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "status",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "content_hash",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "supersedes",
+          "nullable": false,
+          "pk": false,
+          "type": "list"
+        },
+        {
+          "fk": [],
+          "name": "superseded_by",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "created_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "updated_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "last_accessed_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "access_count",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "version",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        }
+      ],
+      "constraints": [
+        "Index('ix_memories_scope_status', 'scope', 'status')",
+        "Index('ix_memories_scope_hash', 'scope', 'content_hash')"
+      ]
+    },
+    "messages": {
+      "columns": [
+        {
+          "fk": [],
+          "name": "id",
+          "nullable": false,
+          "pk": true,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "session_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "seq",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "role",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "content",
+          "nullable": false,
+          "pk": false,
+          "type": "Any"
+        },
+        {
+          "fk": [],
+          "name": "content_hash",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "created_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "updated_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        }
+      ],
+      "constraints": [
+        "UniqueConstraint('session_id', 'seq', name='uq_messages_session_seq')",
+        "Index('ix_messages_session_seq', 'session_id', 'seq')"
+      ]
+    },
+    "pending_actions": {
+      "columns": [
+        {
+          "fk": [],
+          "name": "id",
+          "nullable": false,
+          "pk": true,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "session_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "target_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "run_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "tool_use_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "owner_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "action_code",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "title",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "risk_level",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "agent_mode",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "status",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "source_message",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "summary",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "payload",
+          "nullable": false,
+          "pk": false,
+          "type": "dict"
+        },
+        {
+          "fk": [],
+          "name": "steps",
+          "nullable": false,
+          "pk": false,
+          "type": "list"
+        },
+        {
+          "fk": [],
+          "name": "impact",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "rollback_plan",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "verification",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "result_payload",
+          "nullable": false,
+          "pk": false,
+          "type": "dict"
+        },
+        {
+          "fk": [],
+          "name": "created_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "updated_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "confirmed_by",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "confirmed_at",
+          "nullable": true,
+          "pk": false,
+          "type": "float | None"
+        },
+        {
+          "fk": [],
+          "name": "canceled_by",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "canceled_at",
+          "nullable": true,
+          "pk": false,
+          "type": "float | None"
+        },
+        {
+          "fk": [],
+          "name": "cancel_reason",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "version",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        }
+      ],
+      "constraints": [
+        "Index('ix_pending_actions_status_time', 'status', 'created_at')",
+        "Index('ix_pending_actions_session_time', 'session_id', 'created_at')"
+      ]
+    },
+    "run_snapshots": {
+      "columns": [
+        {
+          "fk": [
+            "runs.run_id"
+          ],
+          "name": "run_id",
+          "nullable": false,
+          "pk": true,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "session_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "messages",
+          "nullable": false,
+          "pk": false,
+          "type": "list"
+        },
+        {
+          "fk": [],
+          "name": "message_count",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "content_hash",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "created_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "updated_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        }
+      ],
+      "constraints": []
+    },
+    "run_usage": {
+      "columns": [
+        {
+          "fk": [],
+          "name": "id",
+          "nullable": false,
+          "pk": true,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "run_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "session_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "turn",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "model_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "input_tokens",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "output_tokens",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "cache_read_tokens",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "cache_write_tokens",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "estimated_cost_cny",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "created_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        }
+      ],
+      "constraints": [
+        "Index('ix_run_usage_run_turn', 'run_id', 'turn')"
+      ]
+    },
+    "runs": {
+      "columns": [
+        {
+          "fk": [],
+          "name": "run_id",
+          "nullable": false,
+          "pk": true,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "session_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "owner_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "source",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "status",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "phase",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "user_message",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "safe_to_resume",
+          "nullable": false,
+          "pk": false,
+          "type": "bool"
+        },
+        {
+          "fk": [],
+          "name": "active_tool",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "interruption_reason",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "resume_count",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "message_count",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "created_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "updated_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "finished_at",
+          "nullable": true,
+          "pk": false,
+          "type": "float | None"
+        },
+        {
+          "fk": [],
+          "name": "version",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        }
+      ],
+      "constraints": [
+        "Index('ix_runs_status_time', 'status', 'updated_at')",
+        "Index('ix_runs_session_time', 'session_id', 'updated_at')"
+      ]
+    },
+    "session_contexts": {
+      "columns": [
+        {
+          "fk": [
+            "sessions.session_id"
+          ],
+          "name": "session_id",
+          "nullable": false,
+          "pk": true,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "messages",
+          "nullable": false,
+          "pk": false,
+          "type": "list"
+        },
+        {
+          "fk": [],
+          "name": "message_count",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "content_hash",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "created_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "updated_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "version",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        }
+      ],
+      "constraints": []
+    },
+    "sessions": {
+      "columns": [
+        {
+          "fk": [],
+          "name": "session_id",
+          "nullable": false,
+          "pk": true,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "owner_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "status",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "target_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "title",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "message_count",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "created_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "updated_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "expires_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "version",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        }
+      ],
+      "constraints": []
+    },
+    "targets": {
+      "columns": [
+        {
+          "fk": [],
+          "name": "id",
+          "nullable": false,
+          "pk": true,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "name",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "root",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "description",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "service",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "health_url",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "deploy_command",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "restart_command",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "log_path",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "created_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "updated_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "version",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        }
+      ],
+      "constraints": []
+    },
+    "task_dependencies": {
+      "columns": [
+        {
+          "fk": [
+            "tasks.id"
+          ],
+          "name": "task_id",
+          "nullable": false,
+          "pk": true,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "depends_on_id",
+          "nullable": false,
+          "pk": true,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "position",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        },
+        {
+          "fk": [],
+          "name": "created_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        }
+      ],
+      "constraints": []
+    },
+    "tasks": {
+      "columns": [
+        {
+          "fk": [],
+          "name": "id",
+          "nullable": false,
+          "pk": true,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "subject",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "description",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "status",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "owner",
+          "nullable": true,
+          "pk": false,
+          "type": "str | None"
+        },
+        {
+          "fk": [],
+          "name": "run_id",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "source",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "priority",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "result",
+          "nullable": false,
+          "pk": false,
+          "type": "str"
+        },
+        {
+          "fk": [],
+          "name": "metadata",
+          "nullable": false,
+          "pk": false,
+          "type": "dict"
+        },
+        {
+          "fk": [],
+          "name": "created_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "updated_at",
+          "nullable": false,
+          "pk": false,
+          "type": "float"
+        },
+        {
+          "fk": [],
+          "name": "version",
+          "nullable": false,
+          "pk": false,
+          "type": "int"
+        }
+      ],
+      "constraints": [
+        "Index('ix_tasks_status_priority', 'status', 'priority')"
+      ]
+    }
+  }
+}
