@@ -15,14 +15,20 @@ Schema + 运行时字符串判断。把两者解耦后，框架迁移是机械�
 from __future__ import annotations
 
 from .catalog import DEFERRED_SCHEMAS, all_tools, by_name, names, tool_count
+from .policy import PolicyContext, PolicyDecision, evaluate_policy, filter_definitions, get_policy
 from .spec import RISK_LEVELS, ToolSpec
 
 __all__ = [
     "DEFERRED_SCHEMAS",
+    "PolicyContext",
+    "PolicyDecision",
     "RISK_LEVELS",
     "ToolSpec",
     "all_tools",
     "by_name",
+    "evaluate_policy",
+    "filter_definitions",
+    "get_policy",
     "names",
     "tool_count",
 ]

@@ -204,6 +204,31 @@ def check_tool_catalog() -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def check_tool_policy() -> None:
+    """策略引擎的默认决策（零依赖）：全权限上下文下，只把审批留给高风险工具。"""
+
+    from app.tools import policy as pol
+
+    full = pol.PolicyContext()
+    assert pol.evaluate_policy("read_file", full).allowed
+    assert pol.evaluate_policy("read_file", full).requires_approval is False
+    decision = pol.evaluate_policy("bash", full)
+    assert decision.allowed and decision.requires_approval, decision
+    assert pol.evaluate_policy("write_file", pol.PolicyContext(write_enabled=False)).reason == (
+        pol.WRITE_DISABLED
+    )
+    assert pol.evaluate_policy("bash", pol.PolicyContext()).allowed
+    assert not pol.evaluate_policy(
+        "bash", pol.PolicyContext(execute_enabled=False)
+    ).allowed
+    assert pol.evaluate_policy(
+        "bash", pol.PolicyContext(permissions=frozenset())
+    ).reason.startswith("Missing permissions: shell.execute")
+    unknown = pol.evaluate_policy("totally_unknown_tool")
+    assert unknown.allowed and unknown.requires_approval
+    assert unknown.spec.required_scopes == (pol.UNKNOWN_TOOL,)
+
+
 def check_api_composition() -> None:
     """组合根必须复用 legacy app 的路由对象，而不是重新注册一遍（零依赖静态断言）。"""
 
@@ -229,6 +254,7 @@ def main() -> int:
         ("events", check_events),
         ("db-schema", check_db_schema),
         ("tool-catalog", check_tool_catalog),
+        ("tool-policy", check_tool_policy),
         ("api-composition", check_api_composition),
         ("contracts", check_contract_surface),
     ]

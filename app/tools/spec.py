@@ -18,7 +18,9 @@ RISK_LEVELS = frozenset({"read_only", "low", "medium", "high", "critical"})
 
 #: ``shell.execute`` / ``filesystem.read`` 形状；legacy 的 required_scopes 都长这样。
 _SCOPE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")
-_NAME = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
+#: 名字只限制"像标识符"：小写字母开头，允许 ``_ . -``（动态 MCP 工具是 ``mcp__srv__tool``）。
+#: 不允许空白——空白名说明调用方在编造工具，应该在策略层被拒（见 policy.get_policy）。
+_NAME = re.compile(r"^[a-z][a-z0-9_.\-]{1,63}$")
 
 ORIGINS = frozenset({"builtin", "mcp", "target", "skill"})
 
