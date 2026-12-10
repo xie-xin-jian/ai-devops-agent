@@ -16,6 +16,8 @@ jobs:
   tests:
     runs-on: windows-latest
     timeout-minutes: 20
+    env:
+      PYTHONIOENCODING: utf-8
     steps:
       - uses: actions/checkout@v4
 
@@ -27,6 +29,14 @@ jobs:
 
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
+
+      - name: Zero-dependency self-check
+        run: |
+          python scripts/selfcheck.py
+          python tests/run_contracts.py
+
+      - name: API composition parity (legacy vs app.api.main)
+        run: python scripts/verify_api_parity.py
 
       - name: Run tests
         run: python -m pytest -q --basetemp=.pytest_tmp_ci

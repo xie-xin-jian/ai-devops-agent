@@ -197,6 +197,11 @@ def check_api_composition() -> None:
 
 
 def main() -> int:
+    # Windows CI（en-US）控制台是 cp1252，中文输出会 UnicodeEncodeError。
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
+    except Exception:  # pragma: no cover
+        pass
     checks = [
         ("sse", check_sse),
         ("errors", check_errors),

@@ -43,6 +43,10 @@ def _load(name: str):
 
 
 def main(argv: list[str]) -> int:
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
+    except Exception:  # pragma: no cover - Windows cp1252 console
+        pass
     keyword = ""
     if "-k" in argv:
         keyword = argv[argv.index("-k") + 1]

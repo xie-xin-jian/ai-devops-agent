@@ -6,15 +6,16 @@
       "id": "P0",
       "name": "安全网：契约快照/事件/DB 接缝/API 组合根/契约套件",
       "days": 4.0,
-      "done": 0.8,
-      "note": "1a–1e 代码全部完成；剩部署面 uvicorn 切换 + 有网 pytest 验收",
+      "done": 0.85,
+      "note": "1a–1e 代码完成；1f 等价性验证已自动化进 CI，剩 uvicorn 目标切换（需容器）与有网全量 pytest",
       "items": [
         {"id": "1a", "label": "golden 契约快照 + selfcheck 闸门", "done": true},
         {"id": "1b", "label": "类型化事件 + SSE 编解码 + 可回放总线", "done": true},
         {"id": "1c", "label": "app/db 接缝 + 19 表登记 + schema 快照", "done": true},
         {"id": "1d", "label": "app/api 组合根（复用路由对象，零行为变更）", "done": true},
         {"id": "1e", "label": "可执行契约套件（18 用例）", "done": true},
-        {"id": "1f", "label": "部署面 uvicorn 目标切换（需容器）", "done": false},
+        {"id": "1f1", "label": "CI 等价性验证：verify_api_parity + 契约套件接入", "done": true},
+        {"id": "1f2", "label": "部署面 uvicorn 目标切换（需容器）", "done": false},
         {"id": "1g", "label": "有网环境全量 pytest 验收", "done": false}
       ]
     },
