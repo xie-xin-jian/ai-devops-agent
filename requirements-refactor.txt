@@ -1,0 +1,25 @@
+# Runtime dependencies of the refactored code (final target stack).
+# Phase-by-phase: install only what the phase you are running needs; the legacy
+# requirements.txt stays authoritative until the cutover.
+#
+# Pinned to the versions the framework audit verified (2026-12).
+fastapi==0.136.1
+uvicorn==0.40.0
+pydantic==2.12.5
+pydantic-settings==2.13.1
+sse-starlette==3.1.0
+anthropic==0.79.0
+# Phase 1: agent loop
+pydantic-ai-slim[anthropic]==1.30.0
+# Phase 2: persistence (swap to postgres driver when deploying on Postgres)
+sqlalchemy[asyncio]==2.0.47
+aiosqlite==0.21.0
+asyncpg==0.31.0
+# Phase 3: tools / MCP
+structlog==25.5.0
+httpx==0.28.1
+mcp==1.27.0
+# tests
+pytest==9.0.2
+pytest-asyncio==1.3.0
+pytest-cov==7.0.0

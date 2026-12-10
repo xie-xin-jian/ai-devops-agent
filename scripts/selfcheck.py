@@ -1,0 +1,175 @@
+"""Dependency-free self check (Phase 0).
+
+Runs with the plain standard library, so it works in environments where the
+third-party stack cannot be installed. Covers the pieces that are pure Python:
+SSE framing, the error taxonomy, and the frozen contract surface.
+
+    python scripts/selfcheck.py            # exits 1 on failure
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+
+def check_sse() -> None:
+    from app.api import sse
+
+    frame = sse.format_sse(
+        {"type": "text_delta", "delta": "你好\nworld", "turn": 1}, event_id=7
+    )
+    assert frame.startswith("id: 7\n"), frame
+    assert "retry: 3000" in frame, frame
+    assert frame.endswith("\n\n"), frame
+    payload = json.loads(frame.split("data: ", 1)[1].strip())
+    assert payload == {"type": "text_delta", "delta": "你好\nworld", "turn": 1}, payload
+    assert "\\u4f60" not in frame, "payload must stay UTF-8, not ascii-escaped"
+    assert "\n\n" not in frame.split("data: ", 1)[1].strip()
+
+    assert sse.parse_last_event_id({"Last-Event-ID": "12"}) == 12
+    assert sse.parse_last_event_id({"last-event-id": "oops"}) is None
+    assert sse.parse_last_event_id({}) is None
+    assert sse.is_resume({"Last-Event-ID": "0"}) is True
+
+
+def check_errors() -> None:
+    from app.platform import errors
+
+    denied = errors.PolicyDenied("blocked", scope="tool")
+    assert denied.to_payload() == {
+        "code": "policy_denied",
+        "message": "blocked",
+        "context": {"scope": "tool"},
+    }
+    assert denied.http_status == 403
+    assert errors.AppError().code is errors.ErrorCode.INTERNAL
+    assert len(list(errors.ErrorCode)) == 23
+    assert errors.HTTP_STATUS[errors.ErrorCode.CANCELLED] == 499
+
+
+def check_settings_parity() -> None:
+    """Every env var the legacy code reads must be a field on the new Settings.
+
+    Uses AST only, so it runs without pydantic installed.
+    """
+
+    import ast
+
+    settings_src = (ROOT / "app" / "platform" / "settings.py").read_text(encoding="utf-8-sig")
+    tree = ast.parse(settings_src)
+    settings_cls = next(
+        node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "Settings"
+    )
+    fields = {
+        node.target.id
+        for node in settings_cls.body
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+    }
+    # API_KEY is the only legacy name whose field is spelled differently (alias).
+    aliases = {"API_KEY": "api_key_plain"}
+
+    config = json.loads((ROOT / "contracts" / "golden" / "config.json").read_text(encoding="utf-8"))
+    legacy = [item["name"] for item in config["items"]]
+    missing = [
+        name for name in legacy if aliases.get(name, name.lower()) not in fields
+    ]
+    assert not missing, f"Settings is missing legacy env vars: {missing}"
+    assert "api_key" in {
+        node.name for node in settings_cls.body if isinstance(node, ast.FunctionDef)
+    }, "Settings.api_key fallback property is part of the contract"
+
+
+def check_events() -> None:
+    import asyncio
+
+    from app.platform import events as ev
+
+    golden = json.loads((ROOT / "contracts" / "golden" / "events.json").read_text(encoding="utf-8"))
+    golden_types = {item["type"] for item in golden["items"]}
+    assert {kind.value for kind in ev.EventType} == golden_types, "event vocabulary drifted"
+    golden_fields = {item["type"]: frozenset(item["fields"]) for item in golden["items"]}
+    assert {k.value: frozenset(v) for k, v in ev.EVENT_FIELDS.items()} == golden_fields, (
+        "per-event payload keys drifted"
+    )
+
+    event = ev.Event.of("text_delta", delta="hi")
+    assert event.to_wire() == {"type": "text_delta", "delta": "hi"}
+    assert event.frame(seq=3).startswith("id: 3\n")
+    for bad in (lambda: ev.Event.of("nope", x=1), lambda: ev.Event.of("text_delta", bogus=1)):
+        try:
+            bad()
+        except ev.UnknownEventError:
+            pass
+        else:
+            raise AssertionError("invalid event accepted")
+
+    stream = ev.StreamLog(capacity=4)
+    for delta in ("a", "b", "c"):
+        stream.append(ev.Event.of("text_delta", delta=delta))
+    assert stream.last_seq == 3
+    assert [frame.split("\n", 1)[0] for frame in stream.replay_after(0)] == ["id: 1", "id: 2", "id: 3"]
+    assert len(stream.replay_after(2)) == 1 and "id: 3" in stream.replay_after(2)[0]
+    assert stream.gap(0) is False and stream.gap(-1) is True
+
+    async def bus_roundtrip() -> None:
+        bus = ev.EventBus(max_queue=1)
+        sub = bus.subscribe()
+        bus.publish(ev.Event.of("status", message="one"))
+        bus.publish(ev.Event.of("status", message="two"))
+        bus.publish(ev.Event.of("status", message="three"))
+        first = await sub.__anext__()
+        assert first.payload["message"] == "three", "queue-full must drop older frames"
+        assert sub.dropped == 2
+        bus.publish(ev.Event.of("done", total_turns=1))
+        assert (await sub.__anext__()).type is ev.EventType.DONE
+        await bus.close()
+        try:
+            await sub.__anext__()
+        except StopAsyncIteration:
+            pass
+        else:  # pragma: no cover
+            raise AssertionError("closed bus stream must stop")
+
+    asyncio.run(bus_roundtrip())
+
+
+def check_contract_surface() -> None:
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "contract_surface.py"), "--check"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=120,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def main() -> int:
+    checks = [
+        ("sse", check_sse),
+        ("errors", check_errors),
+        ("settings-parity", check_settings_parity),
+        ("events", check_events),
+        ("contracts", check_contract_surface),
+    ]
+    failed = 0
+    for name, fn in checks:
+        try:
+            fn()
+            print(f"ok   {name}")
+        except Exception as exc:  # noqa: BLE001 - self check reports everything
+            failed += 1
+            print(f"FAIL {name}: {type(exc).__name__}: {exc}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
