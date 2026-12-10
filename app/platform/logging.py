@@ -53,6 +53,21 @@ def setup(level: str = "INFO") -> None:
     _configure_structlog(level)
 
 
+def setup_safe(level: str = "INFO") -> bool:
+    """Like :func:`setup` but degrades to stdlib logging when structlog is absent.
+
+    Returns ``True`` when the structured pipeline is active. Needed while the new
+    entrypoint is introduced on machines that only have the base runtime installed
+    (Phase 0 sandbox, minimal containers): the API must still boot and log something.
+    """
+
+    try:
+        setup(level)
+    except ImportError:
+        return False
+    return True
+
+
 def get_logger(name: str | None = None):
     import structlog
 

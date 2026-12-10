@@ -184,6 +184,18 @@ def check_db_schema() -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def check_api_composition() -> None:
+    """组合根必须复用 legacy app 的路由对象，而不是重新注册一遍（零依赖静态断言）。"""
+
+    source = (ROOT / "app" / "api" / "main.py").read_text(encoding="utf-8-sig")
+    assert "app.router.routes = list(legacy.router.routes)" in source, (
+        "组合根必须复用同一批 route 对象"
+    )
+    assert "reversed(list(legacy.user_middleware))" in source, "中间件必须按逆序重放"
+    assert "include_router" not in source, "第一刀不得重新 include_router"
+    assert "setup_safe" in source, "日志必须走 app.platform.logging.setup_safe"
+
+
 def main() -> int:
     checks = [
         ("sse", check_sse),
@@ -191,6 +203,7 @@ def main() -> int:
         ("settings-parity", check_settings_parity),
         ("events", check_events),
         ("db-schema", check_db_schema),
+        ("api-composition", check_api_composition),
         ("contracts", check_contract_surface),
     ]
     failed = 0
