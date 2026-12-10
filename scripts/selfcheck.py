@@ -86,6 +86,60 @@ def check_settings_parity() -> None:
     }, "Settings.api_key fallback property is part of the contract"
 
 
+def check_events() -> None:
+    import asyncio
+
+    from app.platform import events as ev
+
+    golden = json.loads((ROOT / "contracts" / "golden" / "events.json").read_text(encoding="utf-8"))
+    golden_types = {item["type"] for item in golden["items"]}
+    assert {kind.value for kind in ev.EventType} == golden_types, "event vocabulary drifted"
+    golden_fields = {item["type"]: frozenset(item["fields"]) for item in golden["items"]}
+    assert {k.value: frozenset(v) for k, v in ev.EVENT_FIELDS.items()} == golden_fields, (
+        "per-event payload keys drifted"
+    )
+
+    event = ev.Event.of("text_delta", delta="hi")
+    assert event.to_wire() == {"type": "text_delta", "delta": "hi"}
+    assert event.frame(seq=3).startswith("id: 3\n")
+    for bad in (lambda: ev.Event.of("nope", x=1), lambda: ev.Event.of("text_delta", bogus=1)):
+        try:
+            bad()
+        except ev.UnknownEventError:
+            pass
+        else:
+            raise AssertionError("invalid event accepted")
+
+    stream = ev.StreamLog(capacity=4)
+    for delta in ("a", "b", "c"):
+        stream.append(ev.Event.of("text_delta", delta=delta))
+    assert stream.last_seq == 3
+    assert [frame.split("\n", 1)[0] for frame in stream.replay_after(0)] == ["id: 1", "id: 2", "id: 3"]
+    assert len(stream.replay_after(2)) == 1 and "id: 3" in stream.replay_after(2)[0]
+    assert stream.gap(0) is False and stream.gap(-1) is True
+
+    async def bus_roundtrip() -> None:
+        bus = ev.EventBus(max_queue=1)
+        sub = bus.subscribe()
+        bus.publish(ev.Event.of("status", message="one"))
+        bus.publish(ev.Event.of("status", message="two"))
+        bus.publish(ev.Event.of("status", message="three"))
+        first = await sub.__anext__()
+        assert first.payload["message"] == "three", "queue-full must drop older frames"
+        assert sub.dropped == 2
+        bus.publish(ev.Event.of("done", total_turns=1))
+        assert (await sub.__anext__()).type is ev.EventType.DONE
+        await bus.close()
+        try:
+            await sub.__anext__()
+        except StopAsyncIteration:
+            pass
+        else:  # pragma: no cover
+            raise AssertionError("closed bus stream must stop")
+
+    asyncio.run(bus_roundtrip())
+
+
 def check_contract_surface() -> None:
     result = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "contract_surface.py"), "--check"],
@@ -103,6 +157,7 @@ def main() -> int:
         ("sse", check_sse),
         ("errors", check_errors),
         ("settings-parity", check_settings_parity),
+        ("events", check_events),
         ("contracts", check_contract_surface),
     ]
     failed = 0
