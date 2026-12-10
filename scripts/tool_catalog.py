@@ -18,6 +18,7 @@ policy.py 只依赖标准库，这里用 importlib 裸加载，绕开 ``agent.to
 from __future__ import annotations
 
 import argparse
+import ast
 import importlib.util
 import json
 import sys
@@ -44,19 +45,84 @@ def _golden() -> dict[str, dict[str, Any]]:
     return {item["name"]: item for item in items}
 
 
+def _scan_business_schemas() -> dict[str, dict[str, Any]]:
+    """从 ``agent/tools/business/*.py`` 静态抽 dict 字面量里的工具 schema。
+
+    这些工具的 schema 由各 Mixin 的 ``_add_*_tools()`` 在运行时注册，不在
+    ``ALL_TOOL_SCHEMAS`` 聚合列表里，所以契约抽取器（只跑模块级表达式）漏掉了。
+    这里用 AST 直接找形如 ``{"name": "...", "description": "...", "input_schema": {...}}`` 的字面量。
+    只要有人改成动态拼 schema，``--check`` 就会把它识别成 DEFERRED（测试会红）。
+    """
+
+    out: dict[str, dict[str, Any]] = {}
+    for path in sorted((ROOT / "agent" / "tools" / "business").glob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8-sig"))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Dict):
+                continue
+            pairs = {
+                key.value: value
+                for key, value in zip(node.keys, node.values)
+                if isinstance(key, ast.Constant) and isinstance(key.value, str)
+            }
+            name_node = pairs.get("name")
+            schema_node = pairs.get("input_schema")
+            if not (
+                isinstance(name_node, ast.Constant)
+                and isinstance(name_node.value, str)
+                and isinstance(schema_node, ast.Dict)
+            ):
+                continue
+            try:
+                schema = ast.literal_eval(schema_node)
+            except (ValueError, SyntaxError):
+                continue
+            if not isinstance(schema, dict):
+                continue
+            desc = _literal_str(pairs.get("description"))
+            out[name_node.value] = {
+                "description": desc,
+                "properties": schema.get("properties") or {},
+                "required": schema.get("required") or [],
+            }
+    return out
+
+
+def _literal_str(node: ast.AST | None) -> str:
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    return ""
+
+
+def _merged_schemas() -> dict[str, dict[str, Any]]:
+    merged = dict(_golden())
+    scanned = _scan_business_schemas()
+    for name, item in scanned.items():
+        other = merged.get(name)
+        if other is not None and (
+            other.get("properties") != item["properties"]
+            or (other.get("required") or []) != item["required"]
+        ):
+            raise SystemExit(f"schema conflict for {name}: golden and business scan disagree")
+        merged[name] = item
+    return merged
+
+
 def build() -> dict[str, Any]:
     policy = _load_policy()
-    golden = _golden()
+    schemas = _merged_schemas()
     tools = []
     for name in sorted(policy.BUILTIN_TOOL_POLICIES):
         entry = policy.BUILTIN_TOOL_POLICIES[name]
-        item = golden.get(name)
+        item = schemas.get(name)
         parameters: dict[str, Any] = {}
         description = ""
         if item is not None:
-            properties = item.get("properties") or {}
-            required = item.get("required") or []
-            parameters = {"type": "object", "properties": properties, "required": required}
+            parameters = {
+                "type": "object",
+                "properties": item.get("properties") or {},
+                "required": item.get("required") or [],
+            }
             description = item.get("description") or ""
         tools.append(
             {
@@ -73,7 +139,14 @@ def build() -> dict[str, Any]:
                 "origin": "builtin",
             }
         )
-    return {"generated_from": ["agent/tools/policy.py", "contracts/golden/tools.json"], "tools": tools}
+    return {
+        "generated_from": [
+            "agent/tools/policy.py",
+            "contracts/golden/tools.json",
+            "agent/tools/business/*.py",
+        ],
+        "tools": tools,
+    }
 
 
 def _render(data: dict[str, Any]) -> str:

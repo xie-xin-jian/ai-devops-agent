@@ -48,9 +48,10 @@ class ToolCatalogParityTest(unittest.TestCase):
         expected = set(self.policy.BUILTIN_TOOL_POLICIES)
         self.assertEqual(set(app.tools.names()), expected)
         self.assertEqual(app.tools.tool_count(), 49)
-        # golden 是 policy 的子集；差值就是 schema 暂时抽不出来的那 21 个
-        self.assertFalse(set(self.golden) - expected)
-        self.assertEqual(expected - set(self.golden), set(app.tools.DEFERRED_SCHEMAS))
+        # golden 是 policy 的子集；差值那 21 个由 business/*.py 静态扫描补齐（DEFERRED 已清零）
+        gaps = expected - set(self.golden)
+        self.assertEqual(len(gaps), 21)
+        self.assertTrue(all(self.specs[name].has_schema for name in gaps))
 
     def test_policy_metadata_preserved(self) -> None:
         for name, entry in self.policy.BUILTIN_TOOL_POLICIES.items():
@@ -79,13 +80,26 @@ class ToolCatalogParityTest(unittest.TestCase):
                 )
                 self.assertEqual(spec.description, item.get("description") or "")
 
-    def test_deferred_schema_set_is_frozen(self) -> None:
-        without_schema = {spec.name for spec in app.tools.all_tools() if not spec.has_schema}
-        self.assertEqual(without_schema, set(app.tools.DEFERRED_SCHEMAS))
-        self.assertEqual(len(without_schema), 21)
-        # 每个有 schema 的工具都必须来自 golden（没有"手写 schema"混进来）
-        with_schema = {spec.name for spec in app.tools.all_tools() if spec.has_schema}
-        self.assertEqual(with_schema, set(self.golden))
+    def test_business_schemas_are_resolved(self) -> None:
+        """原先缺 Schema 的 21 个 business 工具必须由静态扫描补齐（债务清零）。"""
+
+        self.assertEqual(app.tools.DEFERRED_SCHEMAS, ())
+        missing = [spec.name for spec in app.tools.all_tools() if not spec.has_schema]
+        self.assertEqual(missing, [])
+        self.assertEqual(len(app.tools.all_tools()), 49)
+
+        # 抽查几个此前抽不出来的工具：schema 结构必须来自 business 模块的字面量
+        create = self.specs["create_task"]
+        self.assertEqual(create.parameters["required"], ["subject"])
+        self.assertEqual(
+            set(create.parameters["properties"]),
+            {"subject", "description", "blockedBy", "priority"},
+        )
+        self.assertTrue(create.description.startswith("Create a task"))
+        for name in ("search_memory", "spawn_subagent", "schedule_cron", "load_skill"):
+            with self.subTest(tool=name):
+                self.assertTrue(self.specs[name].parameters, name)
+                self.assertTrue(self.specs[name].description, name)
 
     def test_spec_rejects_invalid_definitions(self) -> None:
         with self.assertRaises(ValueError):

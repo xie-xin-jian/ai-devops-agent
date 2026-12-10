@@ -14,31 +14,11 @@ from .spec import ToolSpec
 
 DATA = Path(__file__).with_name("catalog.json")
 
-#: 旧 Schema 以聚合列表拼接、暂时无法静态抽取的 21 个工具。
-#: 它们有 policy 元数据但没有 JSON Schema；P1 正式迁移时必须清零（测试会失败提醒）。
-DEFERRED_SCHEMAS: tuple[str, ...] = (
-    "add_memory",
-    "approve_memory",
-    "archive_memory",
-    "cancel_cron",
-    "claim_task",
-    "compact",
-    "complete_task",
-    "create_task",
-    "delete_memory",
-    "get_task",
-    "list_background_tasks",
-    "list_cron_logs",
-    "list_crons",
-    "list_skills",
-    "list_tasks",
-    "load_skill",
-    "restore_memory",
-    "schedule_cron",
-    "search_memory",
-    "spawn_subagent",
-    "update_memory",
-)
+#: 缺 schema 的工具集合。**当前为空**：21 个 business 工具（memory/task/cron/skill/
+#: subagent/compact）的 Schema 由 ``scripts/tool_catalog.py`` 从 ``agent/tools/business/*.py``
+#: 的 dict 字面量静态扫描补齐（原先被聚合列表拼接挡住）。保持空集合是 P1 的验收项：
+#: 一旦有人把某个 schema 改成动态拼装，它就会掉回这里，parity 测试立刻变红。
+DEFERRED_SCHEMAS: tuple[str, ...] = ()
 
 
 def _raw() -> list[dict[str, Any]]:

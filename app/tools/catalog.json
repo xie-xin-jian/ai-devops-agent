@@ -1,13 +1,65 @@
 {
   "generated_from": [
     "agent/tools/policy.py",
-    "contracts/golden/tools.json"
+    "contracts/golden/tools.json",
+    "agent/tools/business/*.py"
   ],
   "tools": [
     {
       "name": "add_memory",
-      "description": "",
-      "parameters": {},
+      "description": "Persist a durable, reusable fact for future sessions: a service endpoint, a host quirk, a deploy/rollback procedure, or a user preference. Call search_memory first to avoid duplicates, and prefer update_memory over adding a near-duplicate. Do NOT store ephemeral run output, one-off observations, or secrets/credentials.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "importance": {
+            "type": "integer",
+            "default": 3
+          },
+          "category": {
+            "type": "string",
+            "default": "general"
+          },
+          "memory_type": {
+            "type": "string",
+            "enum": [
+              "entity",
+              "semantic",
+              "episodic",
+              "procedural"
+            ],
+            "default": "semantic"
+          },
+          "entity_type": {
+            "type": "string"
+          },
+          "entity_key": {
+            "type": "string"
+          },
+          "entity_value": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scope": {
+            "type": "string",
+            "default": "global"
+          },
+          "confidence": {
+            "type": "number",
+            "default": 0.8
+          }
+        },
+        "required": [
+          "content"
+        ]
+      },
       "read_only": false,
       "risk_level": "medium",
       "requires_approval": false,
@@ -21,8 +73,18 @@
     },
     {
       "name": "approve_memory",
-      "description": "",
-      "parameters": {},
+      "description": "Approve a candidate memory and make it active.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "memory_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "memory_id"
+        ]
+      },
       "read_only": false,
       "risk_level": "medium",
       "requires_approval": false,
@@ -36,8 +98,18 @@
     },
     {
       "name": "archive_memory",
-      "description": "",
-      "parameters": {},
+      "description": "Archive a long-term memory without deleting it.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "memory_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "memory_id"
+        ]
+      },
       "read_only": false,
       "risk_level": "high",
       "requires_approval": false,
@@ -82,8 +154,18 @@
     },
     {
       "name": "cancel_cron",
-      "description": "",
-      "parameters": {},
+      "description": "Cancel a scheduled cron job by ID.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id"
+        ]
+      },
       "read_only": false,
       "risk_level": "medium",
       "requires_approval": false,
@@ -97,8 +179,18 @@
     },
     {
       "name": "claim_task",
-      "description": "",
-      "parameters": {},
+      "description": "Claim a pending task for execution (mark it in-progress) right before you start working on it. Only claim tasks that are not blocked.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id"
+        ]
+      },
       "read_only": false,
       "risk_level": "low",
       "requires_approval": false,
@@ -112,8 +204,12 @@
     },
     {
       "name": "compact",
-      "description": "",
-      "parameters": {},
+      "description": "Compact conversation history into a summary to free up context.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
       "read_only": false,
       "risk_level": "low",
       "requires_approval": false,
@@ -127,8 +223,21 @@
     },
     {
       "name": "complete_task",
-      "description": "",
-      "parameters": {},
+      "description": "Mark a task completed. Pending tasks are auto-claimed when their dependencies are done; completing an already-completed task is a no-op. Pass a concise result summarizing the outcome so later turns know what was done.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id"
+        ]
+      },
       "read_only": false,
       "risk_level": "low",
       "requires_approval": false,
@@ -161,8 +270,36 @@
     },
     {
       "name": "create_task",
-      "description": "",
-      "parameters": {},
+      "description": "Create a task to plan multi-step work (3+ steps, or work spanning several turns). Call list_tasks first and reuse an existing task with the same subject instead of creating a duplicate. Use blockedBy to express dependencies on existing task ids. Skip this for a single quick action.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "blockedBy": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "default": "medium"
+          }
+        },
+        "required": [
+          "subject"
+        ]
+      },
       "read_only": false,
       "risk_level": "low",
       "requires_approval": false,
@@ -176,8 +313,18 @@
     },
     {
       "name": "delete_memory",
-      "description": "",
-      "parameters": {},
+      "description": "Soft-delete a long-term memory. The record is retained for audit and can be restored.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "memory_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "memory_id"
+        ]
+      },
       "read_only": false,
       "risk_level": "high",
       "requires_approval": false,
@@ -262,8 +409,18 @@
     },
     {
       "name": "get_task",
-      "description": "",
-      "parameters": {},
+      "description": "Get full details of a specific task.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id"
+        ]
+      },
       "read_only": true,
       "risk_level": "read_only",
       "requires_approval": false,
@@ -330,8 +487,18 @@
     },
     {
       "name": "list_background_tasks",
-      "description": "",
-      "parameters": {},
+      "description": "List all background tasks with their current status (running/completed). By default output is summarized; set full=true for complete captured output. Does NOT consume/modify them — safe to call repeatedly. Use this to check whether a background task finished and read its result. Prefer this over collect_background_results when you need to re-check a task.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "full": {
+            "type": "boolean",
+            "default": false,
+            "description": "Return complete captured output instead of a head/tail summary."
+          }
+        },
+        "required": []
+      },
       "read_only": true,
       "risk_level": "read_only",
       "requires_approval": false,
@@ -345,8 +512,22 @@
     },
     {
       "name": "list_cron_logs",
-      "description": "",
-      "parameters": {},
+      "description": "List cron job execution history (recent N runs). Each entry has fired_at, finished_at, success, output, error.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "description": "Optional. Filter by specific job ID."
+          },
+          "limit": {
+            "type": "integer",
+            "default": 10,
+            "description": "Max number of logs to return, default 10."
+          }
+        },
+        "required": []
+      },
       "read_only": true,
       "risk_level": "read_only",
       "requires_approval": false,
@@ -360,8 +541,12 @@
     },
     {
       "name": "list_crons",
-      "description": "",
-      "parameters": {},
+      "description": "List all scheduled cron jobs with their last run status.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
       "read_only": true,
       "risk_level": "read_only",
       "requires_approval": false,
@@ -375,8 +560,12 @@
     },
     {
       "name": "list_skills",
-      "description": "",
-      "parameters": {},
+      "description": "List all available skills.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
       "read_only": true,
       "risk_level": "read_only",
       "requires_approval": false,
@@ -390,8 +579,12 @@
     },
     {
       "name": "list_tasks",
-      "description": "",
-      "parameters": {},
+      "description": "List active tasks (pending and in_progress) for the current session.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
       "read_only": true,
       "risk_level": "read_only",
       "requires_approval": false,
@@ -405,8 +598,18 @@
     },
     {
       "name": "load_skill",
-      "description": "",
-      "parameters": {},
+      "description": "Load a specific skill's full content into context.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
       "read_only": true,
       "risk_level": "read_only",
       "requires_approval": false,
@@ -584,8 +787,18 @@
     },
     {
       "name": "restore_memory",
-      "description": "",
-      "parameters": {},
+      "description": "Restore an archived or deleted memory.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "memory_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "memory_id"
+        ]
+      },
       "read_only": false,
       "risk_level": "medium",
       "requires_approval": false,
@@ -599,8 +812,36 @@
     },
     {
       "name": "schedule_cron",
-      "description": "",
-      "parameters": {},
+      "description": "Schedule a recurring, unattended job using cron syntax (5 fields: min hour dom month dow). Use this for periodic work such as health checks, log sweeps, and cert renewals instead of ad-hoc loops. Cron jobs auto-execute in the background.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "cron": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "recurring": {
+            "type": "boolean",
+            "default": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "cron",
+          "prompt"
+        ]
+      },
       "read_only": false,
       "risk_level": "high",
       "requires_approval": false,
@@ -614,8 +855,30 @@
     },
     {
       "name": "search_memory",
-      "description": "",
-      "parameters": {},
+      "description": "Search long-term memory before re-investigating something you may have learned before (endpoints, past incidents, procedures, user preferences).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "memory_type": {
+            "type": "string",
+            "enum": [
+              "entity",
+              "semantic",
+              "episodic",
+              "procedural"
+            ]
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
       "read_only": true,
       "risk_level": "read_only",
       "requires_approval": false,
@@ -654,8 +917,18 @@
     },
     {
       "name": "spawn_subagent",
-      "description": "",
-      "parameters": {},
+      "description": "Delegate an independent, long-running investigation to a subagent to keep the main context focused. The subagent has its own isolated context and returns only a summary when done. Use when the work is self-contained and its raw output would otherwise flood the main context; avoid for trivial one-step lookups.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "description"
+        ]
+      },
       "read_only": false,
       "risk_level": "high",
       "requires_approval": false,
@@ -979,8 +1252,57 @@
     },
     {
       "name": "update_memory",
-      "description": "",
-      "parameters": {},
+      "description": "Update an existing memory by id when its content changed or needs correction - preferred over adding a duplicate.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "memory_id": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "importance": {
+            "type": "integer"
+          },
+          "category": {
+            "type": "string"
+          },
+          "memory_type": {
+            "type": "string",
+            "enum": [
+              "entity",
+              "semantic",
+              "episodic",
+              "procedural"
+            ]
+          },
+          "entity_type": {
+            "type": "string"
+          },
+          "entity_key": {
+            "type": "string"
+          },
+          "entity_value": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scope": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "memory_id"
+        ]
+      },
       "read_only": false,
       "risk_level": "medium",
       "requires_approval": false,

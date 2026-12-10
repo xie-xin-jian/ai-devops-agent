@@ -190,8 +190,8 @@ def check_tool_catalog() -> None:
     from app.tools import DEFERRED_SCHEMAS, all_tools, tool_count
 
     assert tool_count() == 49, tool_count()
-    assert len(DEFERRED_SCHEMAS) == 21, DEFERRED_SCHEMAS
-    assert {spec.name for spec in all_tools() if not spec.has_schema} == set(DEFERRED_SCHEMAS)
+    assert DEFERRED_SCHEMAS == (), DEFERRED_SCHEMAS
+    assert all(spec.has_schema for spec in all_tools()), "every tool must carry a JSON schema"
 
     result = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "tool_catalog.py"), "--check"],
