@@ -1,0 +1,405 @@
+{
+  "items": [
+    {
+      "name": "bash",
+      "description": "Run a shell command.",
+      "required": [
+        "command"
+      ],
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "run_in_background": {
+          "type": "boolean"
+        }
+      },
+      "source": "agent/tools/shell.py",
+      "variable": "BASH_SCHEMA"
+    },
+    {
+      "name": "cpu_usage",
+      "description": "Check CPU usage (mpstat or top). Use this when system is slow or CPU bound.",
+      "required": [],
+      "properties": {},
+      "source": "agent/tools/ops.py",
+      "variable": "CPU_USAGE_SCHEMA"
+    },
+    {
+      "name": "disk_io",
+      "description": "Check disk IO statistics (iostat or vmstat). Use this when disk performance is a bottleneck.",
+      "required": [],
+      "properties": {},
+      "source": "agent/tools/ops.py",
+      "variable": "DISK_IO_SCHEMA"
+    },
+    {
+      "name": "disk_usage",
+      "description": "Check disk space usage across all mounts (df -h). Use this for routine inspection or when disk full errors occur.",
+      "required": [],
+      "properties": {},
+      "source": "agent/tools/ops.py",
+      "variable": "DISK_USAGE_SCHEMA"
+    },
+    {
+      "name": "edit_file",
+      "description": "Replace exact text in a file once.",
+      "required": [
+        "path",
+        "old_text",
+        "new_text"
+      ],
+      "properties": {
+        "new_text": {
+          "type": "string"
+        },
+        "old_text": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "source": "agent/tools/file_tools.py",
+      "variable": "EDIT_FILE_SCHEMA"
+    },
+    {
+      "name": "glob",
+      "description": "Find files matching a glob pattern.",
+      "required": [
+        "pattern"
+      ],
+      "properties": {
+        "pattern": {
+          "type": "string"
+        }
+      },
+      "source": "agent/tools/file_tools.py",
+      "variable": "GLOB_SCHEMA"
+    },
+    {
+      "name": "http_check",
+      "description": "Check an HTTP endpoint: returns status code and latency. Use this for health checks instead of curl via bash.",
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "timeout": {
+          "type": "integer"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "source": "agent/tools/ops.py",
+      "variable": "HTTP_CHECK_SCHEMA"
+    },
+    {
+      "name": "memory_usage",
+      "description": "Check memory usage (free -h). Use this when OOM or memory leak is suspected.",
+      "required": [],
+      "properties": {},
+      "source": "agent/tools/ops.py",
+      "variable": "MEMORY_USAGE_SCHEMA"
+    },
+    {
+      "name": "network_interfaces",
+      "description": "Show network interface configuration (ip addr). Use this to check IP, subnet, interface status.",
+      "required": [],
+      "properties": {},
+      "source": "agent/tools/ops.py",
+      "variable": "NETWORK_INTERFACES_SCHEMA"
+    },
+    {
+      "name": "ping_host",
+      "description": "Ping a host to test network connectivity. Use this to diagnose network issues.",
+      "required": [
+        "host"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "host": {
+          "type": "string"
+        }
+      },
+      "source": "agent/tools/ops.py",
+      "variable": "PING_HOST_SCHEMA"
+    },
+    {
+      "name": "port_listen",
+      "description": "Show listening ports (ss -tlnp). Use this to check which services are listening on which ports.",
+      "required": [],
+      "properties": {},
+      "source": "agent/tools/ops.py",
+      "variable": "PORT_LISTEN_SCHEMA"
+    },
+    {
+      "name": "process_search",
+      "description": "Search processes by name (pgrep). Use this to check if a specific process is running.",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "source": "agent/tools/ops.py",
+      "variable": "PROCESS_SEARCH_SCHEMA"
+    },
+    {
+      "name": "process_top",
+      "description": "List top processes sorted by CPU usage (ps aux). Use this to find resource-hungry processes.",
+      "required": [],
+      "properties": {
+        "limit": {
+          "type": "integer"
+        }
+      },
+      "source": "agent/tools/ops.py",
+      "variable": "PROCESS_TOP_SCHEMA"
+    },
+    {
+      "name": "read_file",
+      "description": "Read file contents.",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "limit": {
+          "type": "integer"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "source": "agent/tools/file_tools.py",
+      "variable": "READ_FILE_SCHEMA"
+    },
+    {
+      "name": "service_status",
+      "description": "Check systemd service status (e.g. nginx, docker, sshd). Use this to diagnose service failures.",
+      "required": [
+        "service"
+      ],
+      "properties": {
+        "service": {
+          "type": "string"
+        }
+      },
+      "source": "agent/tools/ops.py",
+      "variable": "SERVICE_STATUS_SCHEMA"
+    },
+    {
+      "name": "system_info",
+      "description": "Get system basic info: uptime, kernel version, OS release. Use this for quick system overview.",
+      "required": [],
+      "properties": {},
+      "source": "agent/tools/ops.py",
+      "variable": "SYSTEM_INFO_SCHEMA"
+    },
+    {
+      "name": "system_logs",
+      "description": "View system logs (journalctl). Use this to diagnose service crashes or system errors.",
+      "required": [],
+      "properties": {
+        "lines": {
+          "type": "integer"
+        },
+        "service": {
+          "type": "string"
+        }
+      },
+      "source": "agent/tools/ops.py",
+      "variable": "SYSTEM_LOGS_SCHEMA"
+    },
+    {
+      "name": "target_deploy",
+      "description": "Run the active project's configured deploy command and verify its health endpoint. Requires approval.",
+      "required": [],
+      "properties": {},
+      "source": "agent/targets/tools.py",
+      "variable": "TARGET_DEPLOY_SCHEMA"
+    },
+    {
+      "name": "target_edit_file",
+      "description": "Replace exact old_text in a target file with new_text. Requires approval, rejects ambiguous multi-match edits unless replace_all=true, and creates a backup by default.",
+      "required": [
+        "path",
+        "old_text",
+        "new_text"
+      ],
+      "properties": {
+        "backup": {
+          "type": "boolean",
+          "default": true
+        },
+        "new_text": {
+          "type": "string"
+        },
+        "old_text": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "replace_all": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "source": "agent/targets/tools.py",
+      "variable": "TARGET_EDIT_FILE_SCHEMA"
+    },
+    {
+      "name": "target_glob",
+      "description": "Find files using a relative glob inside the active project root. Read-only.",
+      "required": [
+        "pattern"
+      ],
+      "properties": {
+        "limit": {
+          "type": "integer"
+        },
+        "pattern": {
+          "type": "string"
+        }
+      },
+      "source": "agent/targets/tools.py",
+      "variable": "TARGET_GLOB_SCHEMA"
+    },
+    {
+      "name": "target_http",
+      "description": "Check the active target's health URL, or an explicitly supplied HTTP(S) URL. Read-only.",
+      "required": [],
+      "properties": {
+        "url": {
+          "type": "string"
+        }
+      },
+      "source": "agent/targets/tools.py",
+      "variable": "TARGET_HTTP_SCHEMA"
+    },
+    {
+      "name": "target_list_files",
+      "description": "List files inside the active project root. Read-only and confined to the selected target directory.",
+      "required": [],
+      "properties": {
+        "limit": {
+          "type": "integer"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "source": "agent/targets/tools.py",
+      "variable": "TARGET_LIST_FILES_SCHEMA"
+    },
+    {
+      "name": "target_logs",
+      "description": "Read the newest N lines from the active target's configured log file or systemd service. Use `path` for a non-default log and `lines` for a tail-style read. Prefer this over bash cat/tail/wc. Read-only.",
+      "required": [],
+      "properties": {
+        "lines": {
+          "type": "integer"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "source": "agent/targets/tools.py",
+      "variable": "TARGET_LOGS_SCHEMA"
+    },
+    {
+      "name": "target_read_file",
+      "description": "Read a text file inside the active project root. Sensitive files such as .env and private keys are blocked. Read-only.",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "limit": {
+          "type": "integer"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "source": "agent/targets/tools.py",
+      "variable": "TARGET_READ_FILE_SCHEMA"
+    },
+    {
+      "name": "target_restart",
+      "description": "Restart the active project's configured service. Requires approval.",
+      "required": [],
+      "properties": {},
+      "source": "agent/targets/tools.py",
+      "variable": "TARGET_RESTART_SCHEMA"
+    },
+    {
+      "name": "target_status",
+      "description": "Inspect the active project target: service status, health endpoint, processes, and listening ports. Read-only.",
+      "required": [],
+      "properties": {},
+      "source": "agent/targets/tools.py",
+      "variable": "TARGET_STATUS_SCHEMA"
+    },
+    {
+      "name": "target_write_file",
+      "description": "Write a UTF-8 text file inside the active project root. This is a mutating operation and requires user approval. A backup is created under DATA_DIR/.target_backups by default.",
+      "required": [
+        "path",
+        "content"
+      ],
+      "properties": {
+        "backup": {
+          "type": "boolean",
+          "default": true
+        },
+        "content": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "source": "agent/targets/tools.py",
+      "variable": "TARGET_WRITE_FILE_SCHEMA"
+    },
+    {
+      "name": "write_file",
+      "description": "Write content to a file.",
+      "required": [
+        "path",
+        "content"
+      ],
+      "properties": {
+        "content": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "source": "agent/tools/file_tools.py",
+      "variable": "WRITE_FILE_SCHEMA"
+    }
+  ],
+  "unresolved": [
+    "agent/targets/tools.py::TARGET_TOOL_SCHEMAS",
+    "agent/tools/__init__.py::ALL_TOOL_SCHEMAS",
+    "agent/tools/file_tools.py::FILE_TOOL_SCHEMAS",
+    "agent/tools/ops.py::OPS_TOOL_SCHEMAS",
+    "agent/tools/shell.py::SHELL_TOOL_SCHEMAS"
+  ]
+}
