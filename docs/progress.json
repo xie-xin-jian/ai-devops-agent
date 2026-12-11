@@ -23,8 +23,8 @@
       "id": "P1",
       "name": "工具层类型化（Pydantic AI 工具定义替换手写 Schema）",
       "days": 8.75,
-      "done": 0.23,
-      "note": "2a 离线部分完成：契约层（49 spec + 35KB 快照 + 6 parity）+ 策略引擎（62 名 × 8 context = 496 组决策 parity，7 用例）+ 21 个 DEFERRED schema 由 business/*.py 静态扫描清零（49/49 带 JSON Schema）；run_context 适配与 2b 迁移需 pydantic-ai 环境",
+      "done": 0.26,
+      "note": "2a 离线部分完成：契约层（49 spec + 35KB 快照 + 6 parity）+ 策略引擎（496 组决策 parity，7 用例）+ 21 个 DEFERRED schema 清零（49/49 带 JSON Schema）+ 2b 迁移矩阵（docs/15，4 批，tool_matrix --check 进 selfcheck）；run_context 适配与 2b 迁移需 pydantic-ai 环境",
       "items": [
         {"id": "2a", "label": "工具契约层 + run_context 适配", "done": false},
         {"id": "2b", "label": "工具逐批迁移（ops/cluster/file/shell/memory...）", "done": false},

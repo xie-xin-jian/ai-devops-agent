@@ -241,6 +241,19 @@ def check_api_composition() -> None:
     assert "setup_safe" in source, "日志必须走 app.platform.logging.setup_safe"
 
 
+def check_tool_matrix() -> None:
+    """docs/15 迁移矩阵必须与 catalog 同步：新增/删除工具却没登记批次 → 红。"""
+
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "tool_matrix.py"), "--check"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def main() -> int:
     # Windows CI（en-US）控制台是 cp1252，中文输出会 UnicodeEncodeError。
     try:
@@ -255,6 +268,7 @@ def main() -> int:
         ("db-schema", check_db_schema),
         ("tool-catalog", check_tool_catalog),
         ("tool-policy", check_tool_policy),
+        ("tool-matrix", check_tool_matrix),
         ("api-composition", check_api_composition),
         ("contracts", check_contract_surface),
     ]
