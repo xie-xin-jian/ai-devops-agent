@@ -18,6 +18,7 @@ Schema + 运行时字符串判断。把两者解耦后，框架迁移是机械�
 
 from __future__ import annotations
 
+from .bindings import Bindings, BindingsError, ToolBinding, check_catalog, load
 from .catalog import DEFERRED_SCHEMAS, all_tools, by_name, names, tool_count
 from .policy import PolicyContext, PolicyDecision, evaluate_policy, filter_definitions, get_policy
 from .run_context import (
@@ -37,20 +38,25 @@ __all__ = [
     "ApprovalHandler",
     "ApprovalRequest",
     "ApprovalRequired",
+    "Bindings",
+    "BindingsError",
     "CancelToken",
     "PolicyContext",
     "PolicyDecision",
     "PolicyDenied",
     "RISK_LEVELS",
     "RunContext",
+    "ToolBinding",
     "ToolCancelled",
     "ToolSpec",
     "all_tools",
     "by_name",
+    "check_catalog",
     "context_from_legacy",
     "evaluate_policy",
     "filter_definitions",
     "get_policy",
+    "load",
     "names",
     "tool_count",
 ]

@@ -55,8 +55,8 @@
       "id": "P1",
       "name": "工具层类型化（Pydantic AI 工具定义替换手写 Schema）",
       "days": 8.75,
-      "done": 0.31,
-      "note": "2a 离线部分完成：契约层（49 spec + 35KB 快照 + 6 parity）+ 策略引擎（496 组决策 parity，7 用例）+ 21 个 DEFERRED schema 清零（49/49 带 JSON Schema）+ run_context 执行契约（16 用例，selfcheck 第 11 项）+ 2b 迁移矩阵（docs/15，4 批，selfcheck 第 10 项）；剩余只差 Pydantic AI deps 绑定与 2b 注册迁移",
+      "done": 0.38,
+      "note": "2a 离线部分 + run_context 执行契约 + 2b 执行绑定清单（bindings.json：49 工具→handler 模块:函数:行号，10 lambda，selfcheck 第 12 项）+ 迁移矩阵；剩余只差 Pydantic AI deps 绑定与 2b 注册迁移",
       "items": [
         {
           "id": "2a",
@@ -72,6 +72,11 @@
           "id": "2c",
           "label": "参数校验回灌与策略/审批钩子",
           "done": false
+        },
+        {
+          "id": "2b-bindings",
+          "label": "执行绑定清单 bindings.json + selfcheck 第 12 项",
+          "done": true
         }
       ]
     },

@@ -304,6 +304,17 @@ def check_tool_matrix() -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def check_tool_bindings() -> None:
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "tool_bindings.py"), "--check"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def main() -> int:
     # Windows CI（en-US）控制台是 cp1252，中文输出会 UnicodeEncodeError。
     try:
@@ -319,6 +330,7 @@ def main() -> int:
         ("tool-catalog", check_tool_catalog),
         ("tool-policy", check_tool_policy),
         ("tool-matrix", check_tool_matrix),
+        ("tool-bindings", check_tool_bindings),
         ("run-context", check_run_context),
         ("api-composition", check_api_composition),
         ("contracts", check_contract_surface),
