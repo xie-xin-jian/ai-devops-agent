@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10",
+  "updated": "2026-12-14",
   "baseline": "ai-devops-agent-重构方案.md §5 工期中位数（人日，5 天/周）",
   "phases": [
     {
@@ -9,26 +9,70 @@
       "done": 0.85,
       "note": "1a–1e 代码完成；1f 等价性验证已自动化进 CI，剩 uvicorn 目标切换（需容器）与有网全量 pytest",
       "items": [
-        {"id": "1a", "label": "golden 契约快照 + selfcheck 闸门", "done": true},
-        {"id": "1b", "label": "类型化事件 + SSE 编解码 + 可回放总线", "done": true},
-        {"id": "1c", "label": "app/db 接缝 + 19 表登记 + schema 快照", "done": true},
-        {"id": "1d", "label": "app/api 组合根（复用路由对象，零行为变更）", "done": true},
-        {"id": "1e", "label": "可执行契约套件（18 用例）", "done": true},
-        {"id": "1f1", "label": "CI 等价性验证：verify_api_parity + 契约套件接入", "done": true},
-        {"id": "1f2", "label": "部署面 uvicorn 目标切换（需容器）", "done": false},
-        {"id": "1g", "label": "有网环境全量 pytest 验收", "done": false}
+        {
+          "id": "1a",
+          "label": "golden 契约快照 + selfcheck 闸门",
+          "done": true
+        },
+        {
+          "id": "1b",
+          "label": "类型化事件 + SSE 编解码 + 可回放总线",
+          "done": true
+        },
+        {
+          "id": "1c",
+          "label": "app/db 接缝 + 19 表登记 + schema 快照",
+          "done": true
+        },
+        {
+          "id": "1d",
+          "label": "app/api 组合根（复用路由对象，零行为变更）",
+          "done": true
+        },
+        {
+          "id": "1e",
+          "label": "可执行契约套件（18 用例）",
+          "done": true
+        },
+        {
+          "id": "1f1",
+          "label": "CI 等价性验证：verify_api_parity + 契约套件接入",
+          "done": true
+        },
+        {
+          "id": "1f2",
+          "label": "部署面 uvicorn 目标切换（需容器）",
+          "done": false
+        },
+        {
+          "id": "1g",
+          "label": "有网环境全量 pytest 验收",
+          "done": false
+        }
       ]
     },
     {
       "id": "P1",
       "name": "工具层类型化（Pydantic AI 工具定义替换手写 Schema）",
       "days": 8.75,
-      "done": 0.26,
-      "note": "2a 离线部分完成：契约层（49 spec + 35KB 快照 + 6 parity）+ 策略引擎（496 组决策 parity，7 用例）+ 21 个 DEFERRED schema 清零（49/49 带 JSON Schema）+ 2b 迁移矩阵（docs/15，4 批，tool_matrix --check 进 selfcheck）；run_context 适配与 2b 迁移需 pydantic-ai 环境",
+      "done": 0.31,
+      "note": "2a 离线部分完成：契约层（49 spec + 35KB 快照 + 6 parity）+ 策略引擎（496 组决策 parity，7 用例）+ 21 个 DEFERRED schema 清零（49/49 带 JSON Schema）+ run_context 执行契约（16 用例，selfcheck 第 11 项）+ 2b 迁移矩阵（docs/15，4 批，selfcheck 第 10 项）；剩余只差 Pydantic AI deps 绑定与 2b 注册迁移",
       "items": [
-        {"id": "2a", "label": "工具契约层 + run_context 适配", "done": false},
-        {"id": "2b", "label": "工具逐批迁移（ops/cluster/file/shell/memory...）", "done": false},
-        {"id": "2c", "label": "参数校验回灌与策略/审批钩子", "done": false}
+        {
+          "id": "2a",
+          "label": "工具契约层 + run_context 适配",
+          "done": false
+        },
+        {
+          "id": "2b",
+          "label": "工具逐批迁移（ops/cluster/file/shell/memory...）",
+          "done": false
+        },
+        {
+          "id": "2c",
+          "label": "参数校验回灌与策略/审批钩子",
+          "done": false
+        }
       ]
     },
     {
@@ -37,9 +81,21 @@
       "days": 12.5,
       "done": 0.0,
       "items": [
-        {"id": "3a", "label": "Agent 装配 + 模型路由/降级", "done": false},
-        {"id": "3b", "label": "SSE 消费改造（历史先发后流 + Last-Event-ID 续传）", "done": false},
-        {"id": "3c", "label": "上下文压缩/重复守卫/修复迁到框架能力", "done": false}
+        {
+          "id": "3a",
+          "label": "Agent 装配 + 模型路由/降级",
+          "done": false
+        },
+        {
+          "id": "3b",
+          "label": "SSE 消费改造（历史先发后流 + Last-Event-ID 续传）",
+          "done": false
+        },
+        {
+          "id": "3c",
+          "label": "上下文压缩/重复守卫/修复迁到框架能力",
+          "done": false
+        }
       ]
     },
     {
@@ -48,9 +104,21 @@
       "days": 8.75,
       "done": 0.0,
       "items": [
-        {"id": "4a", "label": "审批状态机迁 DB + 并发 CAS", "done": false},
-        {"id": "4b", "label": "deferred 工具 + 恢复入口", "done": false},
-        {"id": "4c", "label": "跨进程/重启/多实例测试", "done": false}
+        {
+          "id": "4a",
+          "label": "审批状态机迁 DB + 并发 CAS",
+          "done": false
+        },
+        {
+          "id": "4b",
+          "label": "deferred 工具 + 恢复入口",
+          "done": false
+        },
+        {
+          "id": "4c",
+          "label": "跨进程/重启/多实例测试",
+          "done": false
+        }
       ]
     },
     {
@@ -59,9 +127,21 @@
       "days": 12.5,
       "done": 0.0,
       "items": [
-        {"id": "5a", "label": "orchestration 四模块迁 workflow/step", "done": false},
-        {"id": "5b", "label": "验收点 + exactly-once + 队列/cron", "done": false},
-        {"id": "5c", "label": "崩溃恢复与多实例演练", "done": false}
+        {
+          "id": "5a",
+          "label": "orchestration 四模块迁 workflow/step",
+          "done": false
+        },
+        {
+          "id": "5b",
+          "label": "验收点 + exactly-once + 队列/cron",
+          "done": false
+        },
+        {
+          "id": "5c",
+          "label": "崩溃恢复与多实例演练",
+          "done": false
+        }
       ]
     },
     {
@@ -70,9 +150,21 @@
       "days": 7.5,
       "done": 0.0,
       "items": [
-        {"id": "6a", "label": "MCP Client/Server 合规 + 超时/重连", "done": false},
-        {"id": "6b", "label": "记忆检索/治理收敛", "done": false},
-        {"id": "6c", "label": "技能加载与工具化", "done": false}
+        {
+          "id": "6a",
+          "label": "MCP Client/Server 合规 + 超时/重连",
+          "done": false
+        },
+        {
+          "id": "6b",
+          "label": "记忆检索/治理收敛",
+          "done": false
+        },
+        {
+          "id": "6c",
+          "label": "技能加载与工具化",
+          "done": false
+        }
       ]
     },
     {
@@ -81,8 +173,16 @@
       "days": 8.75,
       "done": 0.0,
       "items": [
-        {"id": "7a", "label": "用例 schema/YAML 收敛", "done": false},
-        {"id": "7b", "label": "runner 迁移 + 报告产物兼容", "done": false}
+        {
+          "id": "7a",
+          "label": "用例 schema/YAML 收敛",
+          "done": false
+        },
+        {
+          "id": "7b",
+          "label": "runner 迁移 + 报告产物兼容",
+          "done": false
+        }
       ]
     },
     {
@@ -91,7 +191,11 @@
       "days": 12.5,
       "done": 0.0,
       "items": [
-        {"id": "8a", "label": "前端框架与组件库落地", "done": false}
+        {
+          "id": "8a",
+          "label": "前端框架与组件库落地",
+          "done": false
+        }
       ]
     },
     {
@@ -100,7 +204,11 @@
       "days": 7.5,
       "done": 0.0,
       "items": [
-        {"id": "Ta", "label": "租户边界落到新框架层", "done": false}
+        {
+          "id": "Ta",
+          "label": "租户边界落到新框架层",
+          "done": false
+        }
       ]
     }
   ]

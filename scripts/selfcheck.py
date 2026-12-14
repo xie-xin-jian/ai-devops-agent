@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import types
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -229,6 +230,55 @@ def check_tool_policy() -> None:
     assert unknown.spec.required_scopes == (pol.UNKNOWN_TOOL,)
 
 
+def check_run_context() -> None:
+    """执行契约基线：取消 → 策略 → 审批的闸门顺序与 legacy 映射（零依赖）。"""
+
+    from app.tools import (
+        ApprovalRequired,
+        CancelToken,
+        PolicyContext,
+        PolicyDenied,
+        RunContext,
+        ToolCancelled,
+        context_from_legacy,
+    )
+
+    events: list[str] = []
+    ctx = RunContext(audit=lambda event, message, fields: events.append(event))
+    assert ctx.authorize("cpu_usage").allowed
+    try:
+        ctx.authorize("bash")
+    except ApprovalRequired as exc:
+        assert exc.request.risk_level == "high"
+    else:  # pragma: no cover - 明确失败信息
+        raise AssertionError("bash must require approval")
+
+    try:
+        RunContext(policy=PolicyContext(write_enabled=False)).authorize("write_file")
+    except PolicyDenied as exc:
+        assert exc.reason == "Write operations are disabled for this run", exc.reason
+    else:
+        raise AssertionError("write must be blocked when write_enabled=False")
+
+    token = CancelToken()
+    token.cancel()
+    try:
+        RunContext(cancel=token).authorize("cpu_usage")
+    except ToolCancelled:
+        pass
+    else:
+        raise AssertionError("cancelled run must not execute tools")
+
+    legacy_like = types.SimpleNamespace(
+        permissions=frozenset({"*"}),
+        allowed_tools=None,
+        write_enabled=True,
+        execute_enabled=True,
+    )
+    assert context_from_legacy(legacy_like).policy == PolicyContext()
+    assert events[0] == "policy.allowed", events
+
+
 def check_api_composition() -> None:
     """组合根必须复用 legacy app 的路由对象，而不是重新注册一遍（零依赖静态断言）。"""
 
@@ -269,6 +319,7 @@ def main() -> int:
         ("tool-catalog", check_tool_catalog),
         ("tool-policy", check_tool_policy),
         ("tool-matrix", check_tool_matrix),
+        ("run-context", check_run_context),
         ("api-composition", check_api_composition),
         ("contracts", check_contract_surface),
     ]
