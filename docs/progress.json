@@ -84,7 +84,7 @@
       "id": "P2",
       "name": "主循环换 Pydantic AI（真流式、原生 usage、错误恢复）",
       "days": 12.5,
-      "done": 0.0,
+      "done": 0.04,
       "items": [
         {
           "id": "3a",
@@ -100,8 +100,14 @@
           "id": "3c",
           "label": "上下文压缩/重复守卫/修复迁到框架能力",
           "done": false
+        },
+        {
+          "id": "2-step0",
+          "label": "app/core/messages.py 消息契约（10 用例，selfcheck 第 13 项）",
+          "done": true
         }
-      ]
+      ],
+      "note": "Step 0 已交付：app/core/messages.py 类型化消息契约（legacy dict ⇄ typed 无损往返，含 SDK 对象形态/未知块保留/非 dict 工具入参，10 用例，selfcheck 第 13 项）；Step 1–5 需 pydantic-ai 环境"
     },
     {
       "id": "P3",
