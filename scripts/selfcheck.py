@@ -327,6 +327,38 @@ def check_messages() -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def check_unittest_module(module: str) -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "unittest", module, "-q"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=120,
+        cwd=str(ROOT),
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def check_approvals() -> None:
+    check_unittest_module("tests.test_approvals")
+
+
+def check_memory() -> None:
+    check_unittest_module("tests.test_memory_contract")
+
+
+def check_evals() -> None:
+    check_unittest_module("tests.test_evals")
+
+
+def check_runtime() -> None:
+    check_unittest_module("tests.test_runtime")
+
+
+def check_stream() -> None:
+    check_unittest_module("tests.test_stream")
+
+
 def main() -> int:
     # Windows CI（en-US）控制台是 cp1252，中文输出会 UnicodeEncodeError。
     try:
@@ -344,6 +376,11 @@ def main() -> int:
         ("tool-matrix", check_tool_matrix),
         ("tool-bindings", check_tool_bindings),
         ("messages", check_messages),
+        ("approvals", check_approvals),
+        ("memory", check_memory),
+        ("evals", check_evals),
+        ("runtime", check_runtime),
+        ("stream", check_stream),
         ("run-context", check_run_context),
         ("api-composition", check_api_composition),
         ("contracts", check_contract_surface),

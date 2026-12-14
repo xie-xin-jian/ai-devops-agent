@@ -84,7 +84,7 @@
       "id": "P2",
       "name": "主循环换 Pydantic AI（真流式、原生 usage、错误恢复）",
       "days": 12.5,
-      "done": 0.04,
+      "done": 0.12,
       "items": [
         {
           "id": "3a",
@@ -105,61 +105,83 @@
           "id": "2-step0",
           "label": "app/core/messages.py 消息契约（10 用例，selfcheck 第 13 项）",
           "done": true
+        },
+        {
+          "id": "3b-stream",
+          "label": "流事件契约 app/core/stream.py（13 类 golden 帧 + Last-Event-ID 重放，7 用例）",
+          "done": true
         }
       ],
-      "note": "Step 0 已交付：app/core/messages.py 类型化消息契约（legacy dict ⇄ typed 无损往返，含 SDK 对象形态/未知块保留/非 dict 工具入参，10 用例，selfcheck 第 13 项）；Step 1–5 需 pydantic-ai 环境"
+      "note": "Step 0 消息契约 + 流事件契约已交付（app/core/messages.py、app/core/stream.py，17 用例）；Step 1–5 需 pydantic-ai 环境"
     },
     {
       "id": "P3",
       "name": "审批去阻塞（Deferred Tools + DB 状态）",
       "days": 8.75,
-      "done": 0.0,
+      "done": 0.06,
       "items": [
         {
           "id": "4a",
-          "label": "审批状态机迁 DB + 并发 CAS",
-          "done": false
+          "label": "审批状态机 + legacy 等价协调器（12 用例）",
+          "done": true
         },
         {
           "id": "4b",
-          "label": "deferred 工具 + 恢复入口",
-          "done": false
+          "label": "deferred 工具结果契约 + 恢复入口",
+          "done": true
         },
         {
           "id": "4c",
+          "label": "审批状态迁 DB + 并发 CAS",
+          "done": false
+        },
+        {
+          "id": "4d",
           "label": "跨进程/重启/多实例测试",
           "done": false
         }
-      ]
+      ],
+      "note": "审批地基已交付：ApprovalTicket 状态机 + ApprovalCoordinator（legacy parity）+ DeferredToolResult；剩余 DB CAS 与多实例验收"
     },
     {
       "id": "P4",
       "name": "运行态与编排迁 DBOS（workflow/step、Postgres 队列与 cron）",
       "days": 12.5,
-      "done": 0.0,
+      "done": 0.2,
       "items": [
         {
           "id": "5a",
-          "label": "orchestration 四模块迁 workflow/step",
-          "done": false
+          "label": "Workflow/Step/CheckpointStore + run_step 幂等重放（13 用例）",
+          "done": true
+        },
+        {
+          "id": "5ab",
+          "label": "后台任务文本契约（慢命令/截断/通知/列表）",
+          "done": true
         },
         {
           "id": "5b",
-          "label": "验收点 + exactly-once + 队列/cron",
+          "label": "orchestration 四模块迁 DBOS step",
           "done": false
         },
         {
           "id": "5c",
+          "label": "验收点 + exactly-once + 队列/cron",
+          "done": false
+        },
+        {
+          "id": "5d",
           "label": "崩溃恢复与多实例演练",
           "done": false
         }
-      ]
+      ],
+      "note": "持久化工作流抽象已交付（幂等重放/失败检查点/中断恢复/后台文本逐字）；DBOS 接线与多实例验收待环境"
     },
     {
       "id": "P5",
       "name": "MCP / 记忆 / 技能换框架实现",
       "days": 7.5,
-      "done": 0.0,
+      "done": 0.2,
       "items": [
         {
           "id": "6a",
@@ -175,14 +197,20 @@
           "id": "6c",
           "label": "技能加载与工具化",
           "done": false
+        },
+        {
+          "id": "6-memory-contract",
+          "label": "记忆契约 app/memory（24 字段/作用域/六项打分逐位 parity，9 用例）",
+          "done": true
         }
-      ]
+      ],
+      "note": "记忆契约（record/scope/scoring）已交付；MCP 合规与技能工具化待框架环境"
     },
     {
       "id": "P6",
       "name": "评估换骨架（结构化用例 + 多 trial + 成本）",
       "days": 8.75,
-      "done": 0.0,
+      "done": 0.23,
       "items": [
         {
           "id": "7a",
@@ -193,8 +221,14 @@
           "id": "7b",
           "label": "runner 迁移 + 报告产物兼容",
           "done": false
+        },
+        {
+          "id": "7-contract",
+          "label": "评估契约 app/evals（用例 schema + 15 条规则逐 dict parity，7 用例）",
+          "done": true
         }
-      ]
+      ],
+      "note": "用例契约与 15 条判分规则已交付；骨架选型与 LLM judge 待外部依赖"
     },
     {
       "id": "P7",
