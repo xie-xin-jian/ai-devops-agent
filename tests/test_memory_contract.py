@@ -12,21 +12,40 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from agent.memory import models as legacy  # noqa: E402
+import importlib.util  # noqa: E402
+import types  # noqa: E402
+
+
+def _load(name: str, relative: str):
+    """按文件路径加载 legacy 模块。
+
+    用唯一模块名而不是 `agent.memory.models`：全量 discover 时其他 legacy
+    测试会先 import 失败、把半初始化的 `agent.*` 留在 sys.modules，走点号
+    导入会拿到不确定的模块对象（本次曾偶发 RecordParity 失败）。
+    """
+    spec = importlib.util.spec_from_file_location(name, ROOT / relative)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module  # dataclass 需要模块在 sys.modules 里
+    spec.loader.exec_module(module)
+    return module
+
+
+legacy = _load("_legacy_memory_models", "agent/memory/models.py")
 
 # legacy policy 只用到 principal.roles/.authenticated/.id；它 import 的
 # agent.platform.identity 需要 dotenv（离线环境缺失），这里用桩模块隔离，
-# 保证本测试只验证"作用域规则本身"的 parity。
-import types  # noqa: E402
-
-_stub_platform = types.ModuleType("agent.platform")
-_stub_platform.__path__ = []  # 声明为包，避免再去找真实文件
+# 保证本测试只验证"作用域规则本身"的 parity；结束后恢复现场。
+_previous_identity = sys.modules.get("agent.platform.identity")
 _stub_identity = types.ModuleType("agent.platform.identity")
 _stub_identity.Principal = SimpleNamespace
-sys.modules.setdefault("agent.platform", _stub_platform)
-sys.modules.setdefault("agent.platform.identity", _stub_identity)
-
-from agent.memory import policy as legacy_policy  # noqa: E402
+sys.modules["agent.platform.identity"] = _stub_identity
+try:
+    legacy_policy = _load("_legacy_memory_policy", "agent/memory/policy.py")
+finally:
+    if _previous_identity is None:
+        sys.modules.pop("agent.platform.identity", None)
+    else:
+        sys.modules["agent.platform.identity"] = _previous_identity
 from app.memory import record as ours  # noqa: E402
 from app.memory import scoring as ours_scoring  # noqa: E402
 

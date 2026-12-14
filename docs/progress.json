@@ -55,8 +55,8 @@
       "id": "P1",
       "name": "工具层类型化（Pydantic AI 工具定义替换手写 Schema）",
       "days": 8.75,
-      "done": 0.38,
-      "note": "2a 离线部分 + run_context 执行契约 + 2b 执行绑定清单（bindings.json：49 工具→handler 模块:函数:行号，10 lambda，selfcheck 第 12 项）+ 迁移矩阵；剩余只差 Pydantic AI deps 绑定与 2b 注册迁移",
+      "done": 0.49,
+      "note": "2a 工具契约层（catalog/策略引擎/执行契约/迁移矩阵/绑定清单）+ toolset 契约（49 工具，golden 28 执行体逐条 parity）；selfcheck 第 19 项；剩 Pydantic AI deps 绑定与 2b 注册迁移",
       "items": [
         {
           "id": "2a",
@@ -77,6 +77,11 @@
           "id": "2b-bindings",
           "label": "执行绑定清单 bindings.json + selfcheck 第 12 项",
           "done": true
+        },
+        {
+          "id": "2a-toolset",
+          "label": "Toolset 契约 app/tools/toolset.py（golden schema 逐条 parity，4 用例）",
+          "done": true
         }
       ]
     },
@@ -84,7 +89,7 @@
       "id": "P2",
       "name": "主循环换 Pydantic AI（真流式、原生 usage、错误恢复）",
       "days": 12.5,
-      "done": 0.12,
+      "done": 0.2,
       "items": [
         {
           "id": "3a",
@@ -110,9 +115,14 @@
           "id": "3b-stream",
           "label": "流事件契约 app/core/stream.py（13 类 golden 帧 + Last-Event-ID 重放，7 用例）",
           "done": true
+        },
+        {
+          "id": "3a-usage",
+          "label": "用量与成本契约 app/core/usage.py（5 用例）",
+          "done": true
         }
       ],
-      "note": "Step 0 消息契约 + 流事件契约已交付（app/core/messages.py、app/core/stream.py，17 用例）；Step 1–5 需 pydantic-ai 环境"
+      "note": "Step 0 消息/流契约 + usage 契约（累计/成本公式/摘要逐字段，5 用例）；selfcheck 第 20 项；Step 1 需 pydantic-ai 环境"
     },
     {
       "id": "P3",
@@ -147,7 +157,7 @@
       "id": "P4",
       "name": "运行态与编排迁 DBOS（workflow/step、Postgres 队列与 cron）",
       "days": 12.5,
-      "done": 0.2,
+      "done": 0.32,
       "items": [
         {
           "id": "5a",
@@ -173,15 +183,20 @@
           "id": "5d",
           "label": "崩溃恢复与多实例演练",
           "done": false
+        },
+        {
+          "id": "5c-cron",
+          "label": "Cron 契约 app/runtime/cron.py（匹配/校验/next_fire，3 用例）",
+          "done": true
         }
       ],
-      "note": "持久化工作流抽象已交付（幂等重放/失败检查点/中断恢复/后台文本逐字）；DBOS 接线与多实例验收待环境"
+      "note": "持久化工作流四件套 + 后台文本 + cron 契约（126 组 legacy 向量对拍 + next_fire，3 用例）；selfcheck 第 21 项；DBOS 接线待环境"
     },
     {
       "id": "P5",
       "name": "MCP / 记忆 / 技能换框架实现",
       "days": 7.5,
-      "done": 0.2,
+      "done": 0.47,
       "items": [
         {
           "id": "6a",
@@ -202,15 +217,20 @@
           "id": "6-memory-contract",
           "label": "记忆契约 app/memory（24 字段/作用域/六项打分逐位 parity，9 用例）",
           "done": true
+        },
+        {
+          "id": "6a-mcp",
+          "label": "MCP 传输契约 app/mcp（framing + rpc，10 用例）",
+          "done": true
         }
       ],
-      "note": "记忆契约（record/scope/scoring）已交付；MCP 合规与技能工具化待框架环境"
+      "note": "记忆契约 + MCP 传输契约（stdio 行帧/SSE 帧/JSON-RPC/重连退避，10 用例）；selfcheck 第 23 项；mcp SDK/Mem0 接线待环境"
     },
     {
       "id": "P6",
       "name": "评估换骨架（结构化用例 + 多 trial + 成本）",
       "days": 8.75,
-      "done": 0.23,
+      "done": 0.52,
       "items": [
         {
           "id": "7a",
@@ -226,9 +246,14 @@
           "id": "7-contract",
           "label": "评估契约 app/evals（用例 schema + 15 条规则逐 dict parity，7 用例）",
           "done": true
+        },
+        {
+          "id": "7b-report",
+          "label": "报告契约 + 基线对比 app/evals/report.py、baseline.py（7 用例）",
+          "done": true
         }
       ],
-      "note": "用例契约与 15 条判分规则已交付；骨架选型与 LLM judge 待外部依赖"
+      "note": "用例/规则契约 + 报告契约（BatchReport 聚合）+ 基线对比（Wilson/z 检验与 legacy 逐位，7 用例）；selfcheck 第 22 项；骨架选型待定"
     },
     {
       "id": "P7",

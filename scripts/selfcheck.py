@@ -359,6 +359,97 @@ def check_stream() -> None:
     check_unittest_module("tests.test_stream")
 
 
+def check_toolset() -> None:
+    from app.tools.toolset import Toolset
+
+    golden = json.loads(
+        (ROOT / "contracts" / "golden" / "tools.json").read_text(encoding="utf-8")
+    )["items"]
+    toolset = Toolset.from_catalog()
+    assert len(toolset.names()) == 49, len(toolset.names())
+    for item in golden:
+        entry = toolset.get(item["name"])
+        assert entry is not None, item["name"]
+        assert entry.properties == item["properties"], item["name"]
+        assert list(entry.required) == item["required"], item["name"]
+    check_unittest_module("tests.test_toolset")
+
+
+def check_usage() -> None:
+    from app.core.usage import Usage, UsageTotals
+
+    totals = UsageTotals()
+    totals.add(
+        Usage(
+            input_tokens=1_000_000,
+            output_tokens=500_000,
+            cache_read_input_tokens=2_000_000,
+        )
+    )
+    assert abs(totals.est_cost_cny() - (2.0 + 4.0 + 1.0)) < 1e-9
+    summary = totals.summary(compactions=2)
+    assert summary["est_cost_cny"] == 7.0, summary
+    assert summary["compactions"] == 2
+    check_unittest_module("tests.test_usage")
+
+
+def check_cron() -> None:
+    from datetime import datetime
+
+    from app.runtime import cron
+
+    golden = json.loads(
+        (ROOT / "contracts" / "golden" / "cron_vectors.json").read_text(encoding="utf-8")
+    )
+    for expression in golden["expressions"]:
+        for moment, expected in zip(golden["moments"], golden["matches"][expression]):
+            assert cron.matches(expression, datetime.fromisoformat(moment)) is expected, (
+                expression,
+                moment,
+            )
+        assert cron.validate(expression) is golden["valid"][expression], expression
+    assert cron.next_fire("*/5 * * * *", datetime(2026, 3, 13, 10, 3)) == datetime(
+        2026, 3, 13, 10, 5
+    )
+    check_unittest_module("tests.test_cron_contract")
+
+
+def check_eval_report() -> None:
+    from app.evals.baseline import compare_reports, wilson_ci
+    from app.evals.report import BatchReport, TrialRecord
+
+    report = BatchReport(
+        batch_id="selfcheck",
+        started_at=0.0,
+        finished_at=1.0,
+        trials=[
+            TrialRecord(case_id="a", passed=True, cost_cny=0.1).to_dict(),
+            TrialRecord(case_id="a", passed=False, cost_cny=0.2).to_dict(),
+        ],
+    )
+    payload = report.to_dict()
+    assert payload["completed"] == 2 and payload["passed"] == 1, payload
+    assert abs(payload["agent_cost_cny"] - 0.3) < 1e-9, payload
+    assert wilson_ci(1, 2) == [0.0945, 0.9055], wilson_ci(1, 2)
+    assert compare_reports({"results": []}, {"results": []})["regressions"] == []
+    check_unittest_module("tests.test_eval_report")
+    check_unittest_module("tests.test_eval_baseline")
+
+
+def check_mcp() -> None:
+    from app.mcp import framing, rpc
+
+    frame = framing.format_sse_message(rpc.result_response(1, {"ok": True}))
+    assert frame.startswith("event: message\n"), frame
+    assert framing.parse_sse_messages(frame) == [
+        {"jsonrpc": "2.0", "id": 1, "result": {"ok": True}}
+    ]
+    decoder = framing.JsonLineDecoder()
+    messages = decoder.feed(framing.encode_line(rpc.request(1, "tools/list")))
+    assert len(messages) == 1 and messages[0]["method"] == "tools/list"
+    check_unittest_module("tests.test_mcp_framing")
+
+
 def main() -> int:
     # Windows CI（en-US）控制台是 cp1252，中文输出会 UnicodeEncodeError。
     try:
@@ -384,6 +475,11 @@ def main() -> int:
         ("run-context", check_run_context),
         ("api-composition", check_api_composition),
         ("contracts", check_contract_surface),
+        ("toolset", check_toolset),
+        ("usage", check_usage),
+        ("cron", check_cron),
+        ("eval-report", check_eval_report),
+        ("mcp", check_mcp),
     ]
     failed = 0
     for name, fn in checks:
