@@ -40,6 +40,18 @@ class Usage:
             cache_creation_input_tokens=int(getattr(usage, "cache_creation_input_tokens", 0) or 0),
         )
 
+    @classmethod
+    def from_run_usage(cls, usage: Any) -> "Usage | None":
+        """转换 ``pydantic_ai.usage.RunUsage``（含 cache_read_tokens/cache_write_tokens）。"""
+        if usage is None:
+            return None
+        return cls(
+            input_tokens=int(getattr(usage, "input_tokens", 0) or 0),
+            output_tokens=int(getattr(usage, "output_tokens", 0) or 0),
+            cache_read_input_tokens=int(getattr(usage, "cache_read_tokens", 0) or 0),
+            cache_creation_input_tokens=int(getattr(usage, "cache_write_tokens", 0) or 0),
+        )
+
 
 @dataclass
 class UsageTotals:
@@ -98,6 +110,18 @@ class RunUsageLedger:
             return 0.0
         before = self.totals.est_cost_cny()
         self.totals.add(usage)
+        return self.totals.est_cost_cny() - before
+
+    def record_aggregate(self, usage: Usage | None, *, calls: int = 1) -> float:
+        """记一次 run 的聚合用量（pydantic-ai 的 ``RunUsage`` 是整次 run 汇总）。"""
+        if usage is None:
+            return 0.0
+        before = self.totals.est_cost_cny()
+        self.totals.calls += max(0, int(calls))
+        self.totals.input += usage.input_tokens
+        self.totals.output += usage.output_tokens
+        self.totals.cache_read += usage.cache_read_input_tokens
+        self.totals.cache_write += usage.cache_creation_input_tokens
         return self.totals.est_cost_cny() - before
 
     def summary(self, compactions: int = 0) -> dict[str, Any]:

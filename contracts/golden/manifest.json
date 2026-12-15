@@ -1,6 +1,17 @@
 {
-  "config": "e8303133f94d754fd4b921bf211df125723652ec33a8091f36ae3c675b7b779b",
-  "events": "ea012e310aa34aed255f9b9cab28efb6b77b71dc8ab4edeac036664d232a78d0",
-  "routes": "98c0fb6847bdd2e51d7881b6d255ab839c75ccc82881797444fae57645cf67b5",
-  "tools": "04c9aac9d5fc613c8556d589fef67398948d2cee7bcd92f6943fb3e098e9f6a1"
+  "sections": {
+    "config": {
+      "sha256": "12b9e6f52a39ad106bef5578b1980eaf0ecd2891fd831fb5ecfb8cb00f13b09a"
+    },
+    "events": {
+      "sha256": "858bbfffaf98232e6cc9d40d673954af6e626fe71fc9e7bf85b287f6db2356e9"
+    },
+    "routes": {
+      "sha256": "d97f499520c2952fb4816fef2114f48873518addc392d25a636c80ca5f38b3e6"
+    },
+    "tools": {
+      "sha256": "8540c250001b818972473f896294426c78279c3b1f17cd5a2a4fa6ee9812baf4"
+    }
+  },
+  "version": 1
 }

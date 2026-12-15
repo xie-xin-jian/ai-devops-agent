@@ -330,12 +330,15 @@ def _render() -> dict[str, Any]:
 
 def _write(payloads: dict[str, Any]) -> None:
     GOLDEN_DIR.mkdir(parents=True, exist_ok=True)
+    sections: dict[str, dict[str, str]] = {}
     for name in SECTIONS:
         target = GOLDEN_DIR / f"{name}.json"
         blob = json.dumps(payloads[name], indent=2, ensure_ascii=False) + "\n"
-        target.write_text(blob, encoding="utf-8")
+        target.write_bytes(blob.encode("utf-8"))
+        sections[name] = {"sha256": hashlib.sha256(blob.encode("utf-8")).hexdigest()}
+    manifest = {"version": 1, "sections": sections}
     (GOLDEN_DIR / "manifest.json").write_text(
-        json.dumps(payloads["manifest"], indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
 
 

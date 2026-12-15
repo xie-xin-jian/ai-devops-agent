@@ -32,8 +32,10 @@ __all__ = [
     "AuditSink",
     "CancelToken",
     "PolicyDenied",
+    "PreToolHook",
     "RunContext",
     "ToolCancelled",
+    "ToolExecutorFn",
     "context_from_legacy",
 ]
 
@@ -85,6 +87,11 @@ class ApprovalRequest:
 ApprovalHandler = Callable[[ApprovalRequest], bool]
 #: 审计/事件回调：``(event, message, fields)``。失败不应影响工具执行。
 AuditSink = Callable[[str, str, dict[str, Any]], None]
+#: 执行回调：``(tool_name, arguments) -> output``。生产环境接 legacy ``ToolExecutor.execute``
+#: （保留 sandbox / target / bash 的副作用路径），测试可注入假实现。
+ToolExecutorFn = Callable[[str, dict[str, Any]], Any]
+#: 调用前钩子：返回非 None 字符串时直接作为工具结果（如 bash 重定向、重复调用守卫）。
+PreToolHook = Callable[[str, dict[str, Any]], "str | None"]
 
 
 class CancelToken:
@@ -121,6 +128,8 @@ class RunContext:
     cancel: CancelToken | None = None
     audit: AuditSink | None = None
     metadata: dict[str, Any] = field(default_factory=dict)
+    executor: ToolExecutorFn | None = None
+    pre_hooks: tuple[PreToolHook, ...] = ()
 
     @property
     def cancelled(self) -> bool:
@@ -230,6 +239,8 @@ def context_from_legacy(
     audit: AuditSink | None = None,
     cancel: CancelToken | None = None,
     metadata: dict[str, Any] | None = None,
+    executor: ToolExecutorFn | None = None,
+    pre_hooks: tuple[PreToolHook, ...] = (),
 ) -> RunContext:
     """从 legacy ``Principal`` / ``ToolPolicyContext`` 构造运行上下文。
 
@@ -254,4 +265,6 @@ def context_from_legacy(
         cancel=cancel,
         audit=audit,
         metadata=dict(metadata or {}),
+        executor=executor,
+        pre_hooks=tuple(pre_hooks),
     )

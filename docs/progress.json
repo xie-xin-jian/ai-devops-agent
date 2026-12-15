@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "baseline": "ai-devops-agent-重构方案.md §5 工期中位数（人日，5 天/周）",
   "phases": [
     {
       "id": "P0",
       "name": "安全网：契约快照/事件/DB 接缝/API 组合根/契约套件",
       "days": 4.0,
-      "done": 0.85,
-      "note": "1a–1e 代码完成；1f 等价性验证已自动化进 CI，剩 uvicorn 目标切换（需容器）与有网全量 pytest",
+      "done": 0.95,
+      "note": "1a–1e + 1g 完成：有网环境全量 pytest 409 passed / 11 skipped，契约套件 10 passed；剩 1f2 部署面 uvicorn 切换（需容器）",
       "items": [
         {
           "id": "1a",
@@ -47,7 +47,7 @@
         {
           "id": "1g",
           "label": "有网环境全量 pytest 验收",
-          "done": false
+          "done": true
         }
       ]
     },
@@ -55,13 +55,13 @@
       "id": "P1",
       "name": "工具层类型化（Pydantic AI 工具定义替换手写 Schema）",
       "days": 8.75,
-      "done": 0.49,
-      "note": "2a 工具契约层（catalog/策略引擎/执行契约/迁移矩阵/绑定清单）+ toolset 契约（49 工具，golden 28 执行体逐条 parity）；selfcheck 第 19 项；剩 Pydantic AI deps 绑定与 2b 注册迁移",
+      "done": 0.78,
+      "note": "2a/2c 完成：app/tools/registry.py 把 49 个 catalog 工具装配成 Pydantic AI Tool（RunContext deps 绑定、参数校验回灌 ModelRetry、策略拒绝/审批 ApprovalRequired、pre_hooks/executor），10 用例；契约修复 1g；剩 2b 逐批替换 legacy 执行路径",
       "items": [
         {
           "id": "2a",
           "label": "工具契约层 + run_context 适配",
-          "done": false
+          "done": true
         },
         {
           "id": "2b",
@@ -71,7 +71,7 @@
         {
           "id": "2c",
           "label": "参数校验回灌与策略/审批钩子",
-          "done": false
+          "done": true
         },
         {
           "id": "2b-bindings",
@@ -82,6 +82,11 @@
           "id": "2a-toolset",
           "label": "Toolset 契约 app/tools/toolset.py（golden schema 逐条 parity，4 用例）",
           "done": true
+        },
+        {
+          "id": "2a-registry",
+          "label": "Pydantic AI Tool registry（49 工具 + 校验/策略/审批钩子，10 用例）",
+          "done": true
         }
       ]
     },
@@ -89,12 +94,12 @@
       "id": "P2",
       "name": "主循环换 Pydantic AI（真流式、原生 usage、错误恢复）",
       "days": 12.5,
-      "done": 0.2,
+      "done": 0.38,
       "items": [
         {
           "id": "3a",
           "label": "Agent 装配 + 模型路由/降级",
-          "done": false
+          "done": true
         },
         {
           "id": "3b",
@@ -120,9 +125,14 @@
           "id": "3a-usage",
           "label": "用量与成本契约 app/core/usage.py（5 用例）",
           "done": true
+        },
+        {
+          "id": "3b-adapter",
+          "label": "Agent 流事件 → legacy SSE 适配器 app/core/agent_stream.py（6 用例）",
+          "done": true
         }
       ],
-      "note": "Step 0 消息/流契约 + usage 契约（累计/成本公式/摘要逐字段，5 用例）；selfcheck 第 20 项；Step 1 需 pydantic-ai 环境"
+      "note": "3a 完成：app/core/agent.py（AnthropicProvider/FallbackModel 模型路由、build_agent、run_agent 与 usage 记账，7 用例）；3b 适配器完成：app/core/agent_stream.py 把 Pydantic AI 流事件翻译成 legacy SSE 事件 + StreamFramer 帧 + Last-Event-ID 重放，6 用例，SSE 路由接线未做；剩 3c 上下文压缩接入"
     },
     {
       "id": "P3",
