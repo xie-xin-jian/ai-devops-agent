@@ -343,6 +343,18 @@ def check_approvals() -> None:
     check_unittest_module("tests.test_approvals")
 
 
+def check_approval_store() -> None:
+    """Store/协调器模块在无 SQLAlchemy 环境也必须可导入（依赖延迟加载）。"""
+
+    from app.approvals import store
+    from app.approvals.state import ApprovalTicket
+
+    assert callable(getattr(store.ApprovalStore, "transition", None))
+    assert callable(getattr(store.ApprovalStore, "expire_due", None))
+    assert callable(getattr(store.PersistentApprovalCoordinator, "wait", None))
+    assert ApprovalTicket(id="t1").to_dict()["state"] == "pending"
+
+
 def check_memory() -> None:
     check_unittest_module("tests.test_memory_contract")
 
@@ -468,6 +480,7 @@ def main() -> int:
         ("tool-bindings", check_tool_bindings),
         ("messages", check_messages),
         ("approvals", check_approvals),
+        ("approval-store", check_approval_store),
         ("memory", check_memory),
         ("evals", check_evals),
         ("runtime", check_runtime),

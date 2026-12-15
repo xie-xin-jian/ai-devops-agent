@@ -138,7 +138,7 @@
       "id": "P3",
       "name": "审批去阻塞（Deferred Tools + DB 状态）",
       "days": 8.75,
-      "done": 0.06,
+      "done": 0.95,
       "items": [
         {
           "id": "4a",
@@ -153,15 +153,20 @@
         {
           "id": "4c",
           "label": "审批状态迁 DB + 并发 CAS",
-          "done": false
+          "done": true
         },
         {
           "id": "4d",
           "label": "跨进程/重启/多实例测试",
-          "done": false
+          "done": true
+        },
+        {
+          "id": "4c-store",
+          "label": "ApprovalStore 持久化 + CAS 迁移 + 跨进程等待（12 用例）",
+          "done": true
         }
       ],
-      "note": "审批地基已交付：ApprovalTicket 状态机 + ApprovalCoordinator（legacy parity）+ DeferredToolResult；剩余 DB CAS 与多实例验收"
+      "note": "4a–4d 完成：ApprovalTicket 状态机 + ApprovalCoordinator、DeferredToolResult、ApprovalStore（approval_tickets 表 + CAS 迁移 + expire_due）、PersistentApprovalCoordinator（跨实例/跨进程/重启/并发测试 12 用例）；selfcheck 第 24 项；剩 5% 为与 DBOS step 恢复/Pydantic AI deferred 结果的端到端接线"
     },
     {
       "id": "P4",
