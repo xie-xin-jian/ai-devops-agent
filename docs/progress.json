@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "baseline": "ai-devops-agent-重构方案.md §5 工期中位数（人日，5 天/周）",
   "phases": [
     {
@@ -94,7 +94,7 @@
       "id": "P2",
       "name": "主循环换 Pydantic AI（真流式、原生 usage、错误恢复）",
       "days": 12.5,
-      "done": 0.38,
+      "done": 0.58,
       "items": [
         {
           "id": "3a",
@@ -108,8 +108,8 @@
         },
         {
           "id": "3c",
-          "label": "上下文压缩/重复守卫/修复迁到框架能力",
-          "done": false
+          "label": "上下文压缩/重复守卫/修复迁移（app/core/history.py，20 用例，接 Agent history_processors）",
+          "done": true
         },
         {
           "id": "2-step0",
@@ -132,13 +132,13 @@
           "done": true
         }
       ],
-      "note": "3a 完成：app/core/agent.py（AnthropicProvider/FallbackModel 模型路由、build_agent、run_agent 与 usage 记账，7 用例）；3b 适配器完成：app/core/agent_stream.py 把 Pydantic AI 流事件翻译成 legacy SSE 事件 + StreamFramer 帧 + Last-Event-ID 重放，6 用例，SSE 路由接线未做；剩 3c 上下文压缩接入"
+      "note": "3a 完成（app/core/agent.py：AnthropicProvider/FallbackModel 模型路由、build_agent、run_agent 与 usage 记账，7 用例）；3b 适配器完成（app/core/agent_stream.py 流事件 → legacy SSE + StreamFramer 帧 + Last-Event-ID 重放，6 用例）；本轮新增 3c 上下文历史：app/core/history.py（压缩阈值/摘要与新鲜窗口/大结果落盘/历史修复/重复守卫 + Agent history_processors 处理器，20 用例）；剩 3b SSE 路由接线"
     },
     {
       "id": "P3",
       "name": "审批去阻塞（Deferred Tools + DB 状态）",
       "days": 8.75,
-      "done": 0.95,
+      "done": 1.0,
       "items": [
         {
           "id": "4a",
@@ -164,9 +164,14 @@
           "id": "4c-store",
           "label": "ApprovalStore 持久化 + CAS 迁移 + 跨进程等待（12 用例）",
           "done": true
+        },
+        {
+          "id": "4e-bridge",
+          "label": "deferred tools ↔ ApprovalStore 桥 + Agent 端到端（app/approvals/bridge.py，12 用例）",
+          "done": true
         }
       ],
-      "note": "4a–4d 完成：ApprovalTicket 状态机 + ApprovalCoordinator、DeferredToolResult、ApprovalStore（approval_tickets 表 + CAS 迁移 + expire_due）、PersistentApprovalCoordinator（跨实例/跨进程/重启/并发测试 12 用例）；selfcheck 第 24 项；剩 5% 为与 DBOS step 恢复/Pydantic AI deferred 结果的端到端接线"
+      "note": "4a–4d 完成：ApprovalTicket 状态机 + legacy 等价 ApprovalCoordinator + DeferredToolResult；ApprovalStore（approval_tickets 表 + CAS 迁移 + expire_due）+ PersistentApprovalCoordinator（12 用例，selfcheck 第 24 项）；本轮新增 app/approvals/bridge.py：deferred tools ↔ 持久化审批桥（挂起/裁决/恢复/执行一次/消费落库），12 用例含 Agent 端到端"
     },
     {
       "id": "P4",
@@ -211,7 +216,7 @@
       "id": "P5",
       "name": "MCP / 记忆 / 技能换框架实现",
       "days": 7.5,
-      "done": 0.47,
+      "done": 0.6,
       "items": [
         {
           "id": "6a",
@@ -237,9 +242,14 @@
           "id": "6a-mcp",
           "label": "MCP 传输契约 app/mcp（framing + rpc，10 用例）",
           "done": true
+        },
+        {
+          "id": "6a-sdk-client",
+          "label": "官方 MCP SDK 客户端适配 app/mcp/sdk.py（stdio/sse/streamable-http + catalog/调用/错误契约，7 用例）",
+          "done": true
         }
       ],
-      "note": "记忆契约 + MCP 传输契约（stdio 行帧/SSE 帧/JSON-RPC/重连退避，10 用例）；selfcheck 第 23 项；mcp SDK/Mem0 接线待环境"
+      "note": "记忆契约（24 字段/作用域/六项打分，9 用例）；MCP 传输契约（stdio 行帧/SSE 帧/JSON-RPC/重连退避，10 用例，selfcheck 23）；本轮新增 6a 客户端：app/mcp/sdk.py 官方 MCP SDK 适配（stdio/sse/streamable-http、catalog、mcp__server__tool 命名、5000 截断与 MCP error 契约，7 用例）；剩 server 侧与重连/重试策略、MCP catalog 并入注册器、Mem0 接线"
     },
     {
       "id": "P6",

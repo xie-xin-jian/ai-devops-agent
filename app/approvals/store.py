@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING, Any, Iterator, Mapping
 
 from app.approvals.state import (
     EVENT_APPROVE,
+    EVENT_CANCEL,
     EVENT_CONSUME,
     EVENT_DENY,
     EVENT_EXPIRE,

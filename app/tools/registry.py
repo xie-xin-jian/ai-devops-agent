@@ -93,15 +93,20 @@ def _spec_from_item(item: Mapping[str, Any]) -> ToolSpec:
 class ToolRegistry:
     """catalog 驱动的工具注册器。构造期校验：重复/空 catalog 直接报错。"""
 
-    def __init__(self, bindings: Iterable[ToolBinding]) -> None:
+    def __init__(self, bindings: Iterable[ToolBinding], *, guard: Any = None) -> None:
         self._bindings: dict[str, ToolBinding] = {}
         for binding in bindings:
             if binding.name in self._bindings:
                 raise ValueError(f"duplicate tool in registry: {binding.name}")
             self._bindings[binding.name] = binding
+        # 可选的重复调用守卫（``app.core.history.RepeatGuard``）：在 pre-hooks 之后、
+        # 授权之前检查，只在工具真正执行后记数，与 legacy ``tool_loop`` 顺序一致。
+        self._guard = guard
 
     @classmethod
-    def from_catalog(cls, path: str | Path = CATALOG_PATH) -> "ToolRegistry":
+    def from_catalog(
+        cls, path: str | Path = CATALOG_PATH, *, guard: Any = None
+    ) -> "ToolRegistry":
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
         items = payload.get("tools") if isinstance(payload, dict) else payload
         bindings = [
@@ -113,7 +118,7 @@ class ToolRegistry:
             )
             for item in items
         ]
-        registry = cls(bindings)
+        registry = cls(bindings, guard=guard)
         if not registry._bindings:
             raise ValueError(f"empty tool catalog: {path}")
         return registry
@@ -177,8 +182,19 @@ class ToolRegistry:
                     if early is not None:
                         return str(early)
 
+                guard = self._guard
+                if guard is not None:
+                    blocked = guard.check(_binding.name, payload)
+                    if blocked is not None:
+                        return str(blocked)
+
+                # 经由 DeferredToolResults 批准后的续跑：框架会重新调用工具并置
+                # ``tool_call_approved=True``。此时不再要求本地审批回调，但策略校验保持。
+                approved_by_framework = bool(getattr(pai_ctx, "tool_call_approved", False))
                 try:
-                    deps.authorize(_binding.name, payload=payload)
+                    deps.authorize(
+                        _binding.name, payload=payload, approved=approved_by_framework
+                    )
                 except PolicyDenied as exc:
                     return exc.to_message()
                 except ApprovalRequired as exc:
@@ -199,6 +215,8 @@ class ToolRegistry:
                 result = exec_fn(_binding.name, payload)
                 if inspect.isawaitable(result):
                     result = await result
+                if guard is not None:
+                    guard.record(_binding.name, payload)
                 output = getattr(result, "output", result)
                 return str(output)
 

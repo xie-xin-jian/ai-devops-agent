@@ -151,8 +151,13 @@ class RunContext:
         *,
         payload: dict[str, Any] | None = None,
         is_destructive: bool | None = None,
+        approved: bool = False,
     ) -> PolicyDecision:
         """执行前闸门：取消 → 策略 → 审批。返回放行的决策，否则抛异常。
+
+        ``approved=True`` 表示审批已在框架层完成（例如 Pydantic AI
+        ``DeferredToolResults`` 续跑时 ``RunContext.tool_call_approved`` 为真），
+        此时跳过本地的审批回调，但**策略拒绝依旧生效**。
 
         与 legacy 顺序的差异只有一处：审批工具在 ``policy.allowed`` 之前额外发
         ``policy.approval_required``（legacy 是先建挂起记录再阻塞等待）。非审批工具的
@@ -174,7 +179,7 @@ class RunContext:
             )
             raise PolicyDenied(decision)
 
-        if decision.requires_approval:
+        if decision.requires_approval and not approved:
             request = ApprovalRequest(
                 tool_name=tool_name,
                 decision=decision,
