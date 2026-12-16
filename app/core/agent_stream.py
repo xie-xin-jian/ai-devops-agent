@@ -72,8 +72,14 @@ async def iter_agent_events(
     message_history: Sequence[Any] | None = None,
     deferred_tool_results: Any = None,
     usage_limits: Any = None,
+    result_sink: list[Any] | None = None,
 ) -> AsyncIterator[dict]:
-    """运行 ``agent.run_stream_events`` 并产出 legacy 形状的事件 dict。"""
+    """运行 ``agent.run_stream_events`` 并产出 legacy 形状的事件 dict。
+
+    ``result_sink`` 非空时，``AgentRunResultEvent`` 的 ``result`` 会被追加进去；
+    会话层据此把 ``result.all_messages()`` 写回历史、把 ``DeferredToolRequests``
+    留作审批恢复用（流事件本身保持 legacy 形状，不携带框架对象）。
+    """
     from pydantic_ai import AgentRunResultEvent, DeferredToolRequests
     from pydantic_ai.messages import (
         FunctionToolCallEvent,
@@ -156,6 +162,8 @@ async def iter_agent_events(
                 }
             elif isinstance(event, AgentRunResultEvent):
                 result = event.result
+                if result_sink is not None:
+                    result_sink.append(result)
                 if usage is not None:
                     record_run_usage(usage, result)
                 output = result.output
@@ -199,6 +207,7 @@ async def iter_sse_frames(
     usage_limits: Any = None,
     framer: StreamFramer | None = None,
     last_event_id: int | None = None,
+    result_sink: list[Any] | None = None,
 ) -> AsyncIterator[str]:
     """产出 SSE 帧；传入 ``framer`` 时按 Last-Event-ID 先补发重放帧。"""
     active_framer = framer or StreamFramer()
@@ -213,6 +222,7 @@ async def iter_sse_frames(
         message_history=message_history,
         deferred_tool_results=deferred_tool_results,
         usage_limits=usage_limits,
+        result_sink=result_sink,
     ):
         event_type = str(event.get("type", "message"))
         yield active_framer.frame(event_type, event)
