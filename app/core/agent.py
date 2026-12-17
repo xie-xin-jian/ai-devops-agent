@@ -150,8 +150,39 @@ async def run_agent(
     message_history: Sequence[Any] | None = None,
     deferred_tool_results: Any = None,
     usage_limits: Any = None,
+    recovery_state: Any = None,
+    fallback_model: Any = None,
+    max_retries: int = 3,
+    max_recoveries: int = 2,
+    goal: str = "",
+    summarizer: Any = None,
+    persist_dir: Any = None,
 ) -> Any:
-    """运行 Agent；有 ``usage`` 账本时记录整次 run 的用量（不抛错覆盖原结果）。"""
+    """运行 Agent；有 ``usage`` 账本时记录整次 run 的用量（不抛错覆盖原结果）。
+
+    传入 ``recovery_state``（``app.core.recovery.RecoveryState``）时走
+    :func:`app.core.recovery.run_agent_with_recovery`：429/529 退避重试、529 切换
+    fallback 模型、上下文溢出压缩/裁剪恢复、output-limit max_tokens 升级。
+    """
+    if recovery_state is not None:
+        from app.core.recovery import run_agent_with_recovery
+
+        return await run_agent_with_recovery(
+            agent,
+            prompt,
+            deps=deps,
+            state=recovery_state,
+            message_history=message_history,
+            deferred_tool_results=deferred_tool_results,
+            usage_limits=usage_limits,
+            ledger=usage,
+            fallback_model=fallback_model,
+            max_retries=max_retries,
+            max_recoveries=max_recoveries,
+            goal=goal,
+            summarizer=summarizer,
+            persist_dir=persist_dir,
+        )
     kwargs: dict[str, Any] = {"deps": deps}
     if message_history is not None:
         kwargs["message_history"] = message_history

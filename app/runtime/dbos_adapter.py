@@ -97,9 +97,12 @@ class DbosRuntime:
         self.application_version = application_version
         self._dbos: Any = None
         self._workflow_fn: Any = None
+        self._queued_fn: Any = None
         self._step_options: Any = None
         self._set_workflow_id: Any = None
+        self._set_enqueue_options: Any = None
         self._workflows: dict[str, tuple[Workflow, CheckpointStore, EmitFn | None]] = {}
+        self._queues: set[str] = set()
         self._launched = False
         self._lock = threading.Lock()
 
@@ -114,7 +117,7 @@ class DbosRuntime:
             if self._launched:
                 return
             try:
-                from dbos import DBOS, DBOSConfig, SetWorkflowID, StepOptions
+                from dbos import DBOS, DBOSConfig, SetEnqueueOptions, SetWorkflowID, StepOptions
             except ImportError as exc:  # pragma: no cover - 取决于环境
                 raise DbosUnavailable("dbos is not installed; install 'dbos' to use DbosRuntime") from exc
 
@@ -128,8 +131,10 @@ class DbosRuntime:
             self._dbos = DBOS
             self._step_options = StepOptions
             self._set_workflow_id = SetWorkflowID
+            self._set_enqueue_options = SetEnqueueOptions
             self._launched = True
             self._workflow_fn = self._make_workflow_fn()
+            self._queued_fn = self._make_queued_fn()
 
     def destroy(self) -> None:
         with self._lock:
@@ -140,7 +145,9 @@ class DbosRuntime:
             finally:
                 self._launched = False
                 self._workflow_fn = None
+                self._queued_fn = None
                 self._workflows.clear()
+                self._queues.clear()
 
     # ------------------------------------------------------------------ workflow
 
@@ -153,6 +160,30 @@ class DbosRuntime:
             return runtime._run_body(token, workflow_id)
 
         return _app_devops_workflow
+
+    def _make_queued_fn(self) -> Any:
+        runtime = self
+        DBOS = self._dbos
+
+        @DBOS.workflow()
+        def _app_devops_queued_workflow(token: str, workflow_id: str) -> dict:
+            return runtime._run_body(token, workflow_id)
+
+        return _app_devops_queued_workflow
+
+    def register_workflow(
+        self,
+        workflow: Workflow,
+        store: CheckpointStore,
+        *,
+        emit: EmitFn | None = None,
+        token: str | None = None,
+    ) -> str:
+        """登记 Workflow 定义供后续（重放/恢复）调用，不立即启动。"""
+
+        token = token or workflow.id
+        self._workflows[token] = (workflow, store, emit)
+        return token
 
     def _run_body(self, token: str, workflow_id: str) -> dict:
         DBOS = self._dbos
@@ -219,6 +250,92 @@ class DbosRuntime:
         with self._set_workflow_id(wf_id):
             data = self._workflow_fn(token, wf_id)
         return DbosRunSummary.from_dict(data)
+
+    # ------------------------------------------------------------------ 队列
+
+    def register_queue(self, queue_name: str, **options: Any) -> Any:
+        """注册 DBOS 队列（重复注册幂等）；返回底层队列描述。"""
+
+        self.launch()
+        if queue_name not in self._queues:
+            self._dbos.register_queue(queue_name, **options)
+            self._queues.add(queue_name)
+        return queue_name
+
+    def enqueue_workflow(
+        self,
+        workflow: Workflow,
+        store: CheckpointStore,
+        *,
+        workflow_id: str | None = None,
+        queue_name: str = "background",
+        deduplication_id: str | None = None,
+        priority: int | None = None,
+        emit: EmitFn | None = None,
+    ) -> Any:
+        """把工作流放入 DBOS 队列（后台任务）；相同 workflow_id/dedup 只入队一次。
+
+        返回 DBOS ``WorkflowHandle``，调用方可用 ``handle.get_result()`` 等待。
+        """
+
+        self.launch()
+        token = workflow.id
+        self._workflows[token] = (workflow, store, emit)
+        self.register_queue(queue_name)
+        wf_id = workflow_id or workflow.id
+        with self._set_workflow_id(wf_id):
+            with self._set_enqueue_options(
+                deduplication_id=deduplication_id or wf_id, priority=priority
+            ):
+                return self._dbos.enqueue_workflow(queue_name, self._queued_fn, token, wf_id)
+
+    # ------------------------------------------------------------------ 恢复
+
+    def pending_workflows(self, *, limit: int = 100) -> list[Any]:
+        """列出系统库中 PENDING 状态的工作流。"""
+
+        self.launch()
+        return list(self._dbos.list_workflows(status=["PENDING"], limit=limit))
+
+    def recover_pending(self, executor_ids: list[str] | None = None) -> list[Any]:
+        """恢复指定执行器遗留的 PENDING 工作流（默认当前执行器）。
+
+        恢复会重新执行未完成的步骤；已完成步骤从系统库重放结果，不重复执行。
+        """
+
+        self.launch()
+        ids = list(executor_ids) if executor_ids is not None else [self._dbos.executor_id]
+        return list(self._dbos.recover_workflows(ids))
+
+    @property
+    def executor_id(self) -> str:
+        self.launch()
+        return str(self._dbos.executor_id)
+
+    def wait_workflow(
+        self,
+        workflow_id: str,
+        *,
+        timeout: float = 60.0,
+        poll_interval: float = 0.05,
+    ) -> Any:
+        """轮询等待指定工作流完成并返回其输出（用于崩溃恢复后取回结果）。"""
+
+        import time
+
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            rows = list(self._dbos.list_workflows(workflow_ids=[workflow_id]))
+            if rows:
+                status = str(getattr(rows[0], "status", "") or "")
+                if status == "SUCCESS":
+                    return getattr(rows[0], "output", None)
+                if status == "ERROR":
+                    raise RuntimeError(
+                        getattr(rows[0], "error", None) or f"workflow {workflow_id} failed"
+                    )
+            time.sleep(poll_interval)
+        raise TimeoutError(f"workflow {workflow_id} did not complete within {timeout}s")
 
     # ------------------------------------------------------------------ cron
 

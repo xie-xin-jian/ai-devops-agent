@@ -82,6 +82,8 @@ def create_chat_router(
     deps_factory: Callable[[ConversationState, str], Any] | None = None,
     executor_factory: Callable[[str], Any] | None = None,
     usage_ledger_factory: Callable[[], RunUsageLedger] | None = None,
+    tool_backend: str | None = None,
+    new_backend_factory: Callable[[str], Any] | None = None,
 ) -> APIRouter:
     """构造聊天路由。
 
@@ -97,6 +99,48 @@ def create_chat_router(
 
     def _resolve_agent() -> Any:
         return agent_provider() if callable(agent_provider) else agent_provider
+
+    def _executor_for(session_id: str) -> Any:
+        """按 ``TOOL_BACKEND`` 选择执行器（docs/15 §5 灰度开关）。
+
+        ``legacy``：沿用 ``executor_factory``（行为与 2b 前完全一致）；
+        ``new``：``new_backend_factory(session_id)`` 返回的新执行壳；
+        ``both``：主路径 new + 对照 legacy，只读工具双跑、写工具只跑 new。
+        """
+        legacy = executor_factory(session_id) if executor_factory is not None else None
+        if tool_backend is not None:
+            backend = str(tool_backend).strip().lower()
+        else:
+            from app.tools.legacy_backend import tool_backend_from_env
+
+            backend = tool_backend_from_env()
+        if backend == "legacy":
+            return legacy
+        if new_backend_factory is None:
+            raise RuntimeError(
+                f"TOOL_BACKEND={backend} requires new_backend_factory"
+            )
+        new = new_backend_factory(session_id)
+        if backend == "new":
+            return new
+        if backend != "both":
+            raise ValueError(f"invalid TOOL_BACKEND={backend!r}")
+        if legacy is None:
+            raise RuntimeError(
+                "TOOL_BACKEND=both requires executor_factory (legacy path)"
+            )
+        from app.tools.bindings import load as load_bindings
+        from app.tools.legacy_backend import DualToolBackend
+
+        bindings = load_bindings()
+
+        def _skip_secondary(tool_name: str, _payload: Any) -> bool:
+            binding = bindings.get(tool_name)
+            return binding is None or not binding.read_only
+
+        return DualToolBackend(
+            new, legacy, mutating=_skip_secondary
+        )
 
     async def _producer(
         run: ChatRun,
@@ -114,9 +158,7 @@ def create_chat_router(
             else _default_deps(
                 state,
                 run.session_id,
-                executor=executor_factory(run.session_id)
-                if executor_factory is not None
-                else None,
+                executor=_executor_for(run.session_id),
             )
         )
         ledger = ledger_factory()

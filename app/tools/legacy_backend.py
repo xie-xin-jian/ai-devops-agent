@@ -154,13 +154,18 @@ class DualToolBackend:
         primary: ToolExecutorFn,
         secondary: ToolExecutorFn,
         *,
-        mutating: bool = False,
+        mutating: bool | Callable[[str, Mapping[str, Any]], bool] = False,
         on_diff: DiffCallback | None = None,
     ) -> None:
         self.primary = primary
         self.secondary = secondary
-        self.mutating = bool(mutating)
+        self.mutating = mutating
         self.on_diff = on_diff
+
+    def _skip_secondary(self, tool_name: str, payload: Mapping[str, Any]) -> bool:
+        if callable(self.mutating):
+            return bool(self.mutating(tool_name, payload))
+        return bool(self.mutating)
 
     async def _maybe_await(self, value: Any) -> Any:
         if hasattr(value, "__await__"):
@@ -183,7 +188,7 @@ class DualToolBackend:
             self._emit(record)
             raise
 
-        if self.mutating:
+        if self._skip_secondary(tool_name, payload):
             return str(primary_output)
 
         try:

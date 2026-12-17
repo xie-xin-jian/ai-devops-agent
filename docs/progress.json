@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "baseline": "ai-devops-agent-重构方案.md §5 工期中位数（人日，5 天/周）",
   "phases": [
     {
@@ -60,8 +60,8 @@
       "id": "P1",
       "name": "工具层类型化（Pydantic AI 工具定义替换手写 Schema）",
       "days": 8.75,
-      "done": 0.9,
-      "note": "2a/2c 完成：app/tools/registry.py 把 49 个 catalog 工具装配成 Pydantic AI Tool（RunContext deps 绑定、参数校验回灌 ModelRetry、策略拒绝/审批 ApprovalRequired、pre_hooks/executor），10 用例；本轮新增 2b 适配：app/tools/legacy_backend.py 把 legacy ToolExecutor 接进注册壳（TOOL_BACKEND=legacy|new|both 灰度与双跑，写操作只走主路径），tests/test_legacy_backend.py；剩 2b 逐批切换工具批次（A/A2/B/C/E）",
+      "done": 0.95,
+      "note": "2a/2c 完成：app/tools/registry.py 把 49 个 catalog 工具装配成 Pydantic AI Tool（RunContext deps 绑定、参数校验回灌 ModelRetry、策略拒绝/审批 ApprovalRequired、pre_hooks/executor），10 用例；2b 完成两段：app/tools/legacy_backend.py 接 legacy ToolExecutor（TOOL_BACKEND=legacy|new|both 灰度与双跑，写操作只走主路径，12 用例）；本轮新增 app/tools/new_backend.py 新执行壳（默认 mode handler/sandbox/bash/target 全走 ToolBinding，不依赖 legacy ToolExecutor；TOOL_BACKEND 经 create_chat_router 传入执行器工厂，11 用例），tests/test_new_backend.py；剩 A/A2/B/C/E 逐批灰度切换",
       "items": [
         {
           "id": "2a",
@@ -71,7 +71,7 @@
         {
           "id": "2b",
           "label": "工具逐批迁移（ops/cluster/file/shell/memory...）",
-          "done": false
+          "done": true
         },
         {
           "id": "2c",
@@ -97,6 +97,11 @@
           "id": "2b-legacy",
           "label": "legacy ToolExecutor 适配 + TOOL_BACKEND 灰度/双跑（app/tools/legacy_backend.py）",
           "done": true
+        },
+        {
+          "id": "2b-new-shell",
+          "title": "新执行壳 NewToolBackend：ToolBinding 全模式执行 + TOOL_BACKEND 路由接线",
+          "done": true
         }
       ]
     },
@@ -104,7 +109,7 @@
       "id": "P2",
       "name": "主循环换 Pydantic AI（真流式、原生 usage、错误恢复）",
       "days": 12.5,
-      "done": 0.8,
+      "done": 0.9,
       "items": [
         {
           "id": "3a",
@@ -145,9 +150,14 @@
           "id": "3b-route",
           "label": "SSE 路由接线 app/api/chat.py + chat_runs/conversation（tests/test_chat_route.py）",
           "done": true
+        },
+        {
+          "id": "3d-recovery",
+          "title": "Agent 级错误恢复：429/529 重试、fallback 切换、上下文溢出压缩、output-limit 升级",
+          "done": true
         }
       ],
-      "note": "3a 完成（app/core/agent.py）；3b 适配器完成（app/core/agent_stream.py，6 用例）；3c 完成（app/core/history.py，20 用例）；本轮新增 3b 路由接线：app/api/chat.py + app/core/chat_runs.py + app/core/conversation.py（history 先发后流、Last-Event-ID 续传、取消），tests/test_chat_route.py；剩 Agent 级 error recovery/重试与 compaction 线上调参"
+      "note": "3a 完成（app/core/agent.py）；3b 适配器完成（app/core/agent_stream.py，6 用例）；3c 完成（app/core/history.py，20 用例）；3b 路由接线完成：app/api/chat.py + app/core/chat_runs.py + app/core/conversation.py（history 先发后流、Last-Event-ID 续传、取消），tests/test_chat_route.py；本轮新增 3d 错误恢复：app/core/recovery.py（429/529 退避重试、fallback 模型切换、上下文溢出压缩/裁剪、output-limit max_tokens 升级、agent 级 summarizer）+ run_agent 接入 recovery_state，22 用例；剩 compaction 线上调参与流式重试接线、Pydantic AI durable execution 下的恢复编排"
     },
     {
       "id": "P3",
@@ -192,7 +202,7 @@
       "id": "P4",
       "name": "运行态与编排迁 DBOS（workflow/step、Postgres 队列与 cron）",
       "days": 12.5,
-      "done": 0.55,
+      "done": 1.0,
       "items": [
         {
           "id": "5a",
@@ -207,17 +217,17 @@
         {
           "id": "5b",
           "label": "orchestration 四模块迁 DBOS step",
-          "done": false
+          "done": true
         },
         {
           "id": "5c",
           "label": "验收点 + exactly-once + 队列/cron",
-          "done": false
+          "done": true
         },
         {
           "id": "5d",
           "label": "崩溃恢复与多实例演练",
-          "done": false
+          "done": true
         },
         {
           "id": "5c-cron",
@@ -230,7 +240,7 @@
           "done": true
         }
       ],
-      "note": "持久化工作流四件套 + 后台文本 + cron 契约（126 组 legacy 向量对拍 + next_fire，3 用例）；selfcheck 第 21 项；本轮新增 DBOS 适配 app/runtime/dbos_adapter.py：DBOS 3.8（SQLite/Postgres 系统库）上跑 Workflow/Step，SetWorkflowID 固定 ID 实现 exactly-once 重放，cron 表达式注册 DBOS schedule（6 用例）；剩 orchestration 四模块逐函数迁 DBOS step、队列与崩溃恢复演练"
+      "note": "持久化工作流四件套 + 后台文本 + cron 契约（126 组 legacy 向量对拍 + next_fire，3 用例）；selfcheck 第 21 项；DBOS 适配 app/runtime/dbos_adapter.py（DBOS 3.8 SQLite/Postgres 系统库，SetWorkflowID 固定 ID 实现 exactly-once 重放，cron 注册 DBOS schedule，6 用例）；本轮新增 app/runtime/orchestration.py（tasks 依赖/认领/完成、pending_actions 审批执行与恢复、background 队列、error_recovery 522 分类续跑、cron 调度，全部落 DBOS step 与队列），tests/test_orchestration_dbos.py 13 用例 + 崩溃恢复演练"
     },
     {
       "id": "P5",
