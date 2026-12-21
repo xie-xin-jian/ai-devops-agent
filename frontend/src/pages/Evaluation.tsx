@@ -32,6 +32,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { evalApi, type EvalRunPayload } from '../api'
+import { usePolling } from '../lib/query'
 import Badge from '../components/Badge'
 import Button from '../components/Button'
 import Modal from '../components/Modal'
@@ -200,11 +201,9 @@ export default function Evaluation() {
     pollRuns()
   }, [loadBatches, loadCatalog, loadMetrics, pollRuns])
 
-  useEffect(() => {
-    if (!runs.some((r) => r.status === 'running')) return
-    const timer = setInterval(pollRuns, 2500)
-    return () => clearInterval(timer)
-  }, [runs, pollRuns])
+  usePolling(['eval-runs'], pollRuns, 2500, {
+    enabled: runs.some((r) => r.status === 'running'),
+  })
 
   useEffect(() => {
     const running = new Set(

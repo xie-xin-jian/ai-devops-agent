@@ -23,6 +23,7 @@ import {
   WorkspaceToolbar,
 } from '../components/Workspace'
 import { useAppStore } from '../store/useAppStore'
+import { usePolling } from '../lib/query'
 
 type Tab = 'pending' | 'history'
 
@@ -63,11 +64,14 @@ export default function PendingActions() {
 
   useEffect(() => {
     load(tab, sessionId)
-    const timer = setInterval(() => {
-      if (tab === 'pending') load('pending', sessionId)
-    }, 10_000)
-    return () => clearInterval(timer)
   }, [load, tab, sessionId])
+
+  usePolling(
+    ['pending-actions', tab, sessionId],
+    () => (tab === 'pending' ? load('pending', sessionId) : Promise.resolve()),
+    10_000,
+    { enabled: tab === 'pending' },
+  )
 
   const decide = async (action: any, decision: 'confirm' | 'cancel') => {
     setBusyId(action.id)

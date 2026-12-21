@@ -1,8 +1,12 @@
 import { Moon, Sun, RotateCcw } from 'lucide-react'
+import { useLocation } from 'react-router-dom'
 import { useAppStore } from '../store/useAppStore'
+import { viewFromPath } from '../routes'
 
 export default function TopBar({ title }: { title: string }) {
-  const { theme, toggleTheme, view, resetMessages } = useAppStore()
+  const { theme, toggleTheme, resetMessages } = useAppStore()
+  const location = useLocation()
+  const view = viewFromPath(location.pathname) ?? 'chat'
 
   return (
     <header className="flex h-9 shrink-0 items-center justify-between border-b border-border-secondary bg-bg-primary px-4">

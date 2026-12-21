@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   CheckCircle2,
   Clock,
@@ -11,6 +11,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { useAppStore } from '../store/useAppStore'
+import { usePolling } from '../lib/query'
 import { cronApi } from '../api'
 import Modal from '../components/Modal'
 import Button from '../components/Button'
@@ -38,11 +39,7 @@ export default function Cron() {
     message: '',
   })
 
-  useEffect(() => {
-    fetchCronJobs()
-    const timer = setInterval(fetchCronJobs, 10_000)
-    return () => clearInterval(timer)
-  }, [fetchCronJobs])
+  usePolling(['cron-jobs'], fetchCronJobs, 10_000)
 
   const handleCreate = () => {
     if (!form.name.trim() || !form.message.trim()) return

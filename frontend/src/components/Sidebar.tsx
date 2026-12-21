@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   BookOpen,
   Box,
@@ -19,6 +20,8 @@ import {
   Wrench,
 } from 'lucide-react'
 import { useAppStore, type ChatSession } from '../store/useAppStore'
+import { usePolling } from '../lib/query'
+import { pathForView, viewFromPath } from '../routes'
 
 const navItems = [
   { id: 'tasks' as const, label: '任务', icon: ListTodo },
@@ -33,9 +36,10 @@ const navItems = [
 ]
 
 export default function Sidebar() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const view = viewFromPath(location.pathname) ?? 'chat'
   const {
-    view,
-    setView,
     newChat,
     chatSessions,
     sessionId,
@@ -52,24 +56,7 @@ export default function Sidebar() {
   } = useAppStore()
   const [renaming, setRenaming] = useState<{ id: string; value: string } | null>(null)
 
-  useEffect(() => {
-    let active = true
-    const refresh = () => {
-      if (!active || document.visibilityState !== 'visible') return
-      void fetchChatSessions()
-    }
-
-    refresh()
-    const timer = window.setInterval(refresh, 15_000)
-    window.addEventListener('focus', refresh)
-    document.addEventListener('visibilitychange', refresh)
-    return () => {
-      active = false
-      window.clearInterval(timer)
-      window.removeEventListener('focus', refresh)
-      document.removeEventListener('visibilitychange', refresh)
-    }
-  }, [fetchChatSessions])
+  usePolling(['chat-sessions'], fetchChatSessions, 15_000)
 
   const sessionsByTarget = new Map<string, ChatSession[]>()
   const unassigned: ChatSession[] = []
@@ -93,7 +80,7 @@ export default function Sidebar() {
         <button
           onClick={() => {
             switchChat(session.id)
-            setView('chat')
+            navigate('/chat')
           }}
           className={`flex w-full min-w-0 items-center rounded-md py-[6px] pl-7 pr-2 text-left text-[12.5px] transition-colors ${
             active
@@ -165,7 +152,7 @@ export default function Sidebar() {
           label="新建对话"
           onClick={() => {
             newChat()
-            setView('chat')
+            navigate('/chat')
           }}
           active={false}
         />
@@ -174,7 +161,7 @@ export default function Sidebar() {
             key={item.id}
             icon={item.icon}
             label={item.label}
-            onClick={() => setView(item.id)}
+            onClick={() => navigate(pathForView(item.id))}
             active={view === item.id}
           />
         ))}
@@ -207,7 +194,7 @@ export default function Sidebar() {
           })}
 
           <button
-            onClick={() => setView('targets')}
+            onClick={() => navigate('/targets')}
             className={`flex w-full items-center gap-2 rounded-md px-2 py-[7px] text-[13px] transition-colors ${
               view === 'targets'
                 ? 'bg-bg-active text-text-primary'

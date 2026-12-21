@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-21",
   "baseline": "ai-devops-agent-重构方案.md §5 工期中位数（人日，5 天/周）",
   "phases": [
     {
@@ -314,14 +314,20 @@
       "id": "P7",
       "name": "前端现代化（可选）",
       "days": 12.5,
-      "done": 0.0,
+      "done": 0.25,
       "items": [
         {
+          "id": "8a-1",
+          "label": "路由/TanStack Query/Radix/react-markdown + vitest 首刀",
+          "done": true
+        },
+        {
           "id": "8a",
-          "label": "前端框架与组件库落地",
+          "label": "前端框架与组件库落地（Evaluation 拆分/TanStack Table）",
           "done": false
         }
-      ]
+      ],
+      "note": "P7 第一刀（8a-1）：Node v26.15.1 工具链 + 路由骨架（HashRouter，12 视图 path↔view 双向）、TanStack Query 6 处 setInterval 轮询改 usePolling、Radix Dialog Modal、react-markdown+remark-gfm MarkdownText、Vitest+Testing Library 3 个测试文件 8 用例；vite build 输出 static/（1967 modules）；剩 Evaluation.tsx 97.7KB 拆 4 组件 + TanStack Table、Zustand slices+immer、fetch-event-source 流、recharts 图表"
     },
     {
       "id": "T",

@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 
@@ -8,6 +8,10 @@ export default defineConfig({
   build: {
     outDir: path.resolve(__dirname, '../static'),
     emptyOutDir: true,
+  },
+  test: {
+    environment: 'jsdom',
+    include: ['src/test/**/*.test.{ts,tsx}'],
   },
   server: {
     port: 5173,

@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
 import { Box, RefreshCw } from 'lucide-react'
 import { sandboxApi } from '../api'
 import Badge from '../components/Badge'
 import Button from '../components/Button'
+import { usePolling } from '../lib/query'
 import {
   SectionLabel,
   WorkspaceEmpty,
@@ -11,30 +11,20 @@ import {
 } from '../components/Workspace'
 
 export default function Sandboxes() {
-  const [data, setData] = useState<{ active: any[] }>({ active: [] })
-  const [loading, setLoading] = useState(false)
-
-  const load = async () => {
-    setLoading(true)
-    try {
-      setData(await sandboxApi.list())
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    load()
-    const timer = setInterval(load, 10_000)
-    return () => clearInterval(timer)
-  }, [])
+  const query = usePolling<{ active: any[] }>(
+    ['sandboxes'],
+    () => sandboxApi.list(),
+    10_000,
+  )
+  const data = query.data ?? { active: [] }
+  const loading = query.isFetching
 
   return (
     <WorkspacePage
       title="工作区"
       description={`当前有 ${data.active.length} 个活动 Sandbox，Run 结束后会自动清理。`}
       actions={
-        <Button variant="secondary" onClick={load} disabled={loading}>
+        <Button variant="secondary" onClick={() => void query.refetch()} disabled={loading}>
           <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
           刷新
         </Button>
