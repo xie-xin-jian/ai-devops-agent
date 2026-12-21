@@ -1,9 +1,8 @@
 import type { StateCreator } from 'zustand'
+import { toast } from 'sonner'
 import type { AppState } from '../useAppStore'
 import type { Tool } from '../../types'
 import { systemApi } from '../../api'
-
-let toastId = 0
 
 export interface SystemSlice {
   tools: Tool[]
@@ -12,12 +11,10 @@ export interface SystemSlice {
   health: { ok: boolean; workdir: string }
   checkHealth: () => Promise<void>
 
-  toast: { id: number; type: 'success' | 'error' | 'info'; msg: string } | null
   showToast: (type: 'success' | 'error' | 'info', msg: string) => void
-  clearToast: () => void
 }
 
-export const createSystemSlice: StateCreator<AppState, [['zustand/immer', never]], [], SystemSlice> = (set, get) => ({
+export const createSystemSlice: StateCreator<AppState, [['zustand/immer', never]], [], SystemSlice> = (set) => ({
   tools: [],
   fetchTools: async () => {
     try {
@@ -36,13 +33,9 @@ export const createSystemSlice: StateCreator<AppState, [['zustand/immer', never]
       set({ health: { ok: false, workdir: '' } })
     }
   },
-  toast: null,
   showToast: (type, msg) => {
-    const id = ++toastId
-    set({ toast: { id, type, msg } })
-    setTimeout(() => {
-      if (get().toast?.id === id) set({ toast: null })
-    }, 3000)
+    if (type === 'success') toast.success(msg)
+    else if (type === 'error') toast.error(msg)
+    else toast.info(msg)
   },
-  clearToast: () => set({ toast: null }),
 })

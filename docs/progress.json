@@ -339,7 +339,7 @@
       "id": "P7",
       "name": "前端现代化（可选）",
       "days": 12.5,
-      "done": 0.5,
+      "done": 1.0,
       "items": [
         {
           "id": "8a-1",
@@ -354,15 +354,15 @@
         {
           "id": "8b",
           "label": "前端剩余能力对齐（组件库化继续：Case 详情/运行弹窗/对比视图）",
-          "done": false
+          "done": true
         },
         {
           "id": "8c",
           "label": "前端 E2E/契约测试与打包优化（bundle 拆分）",
-          "done": false
+          "done": true
         }
       ],
-      "note": "P7 第一刀（8a-1）：Node v26.15.1 工具链 + 路由骨架（HashRouter，12 视图 path↔view 双向）、TanStack Query 6 处 setInterval 轮询改 usePolling、Radix Dialog Modal、react-markdown+remark-gfm MarkdownText、Vitest+Testing Library 3 个测试文件 8 用例；vite build 输出 static/（1967 modules）。第二刀（8a-2）：Evaluation.tsx 拆为 pages/evaluation/{shared,CasesTab,ExperimentsTab,CompareTab,RunModal}.tsx；CaseTable/DiffTable 迁 TanStack Table v9；store 拆 slices/（ui/chat/targets/pendingActions/tasks/cron/mcp/skills/system）+ types.ts + immer；api SSE 迁 @microsoft/fetch-event-source（chatApi.stream / recoveryApi.resumeStream）；Sparkline 迁 recharts；新增 sse-api/store-slices/evaluation-tables 3 个测试文件 16 用例，前端 6 文件 24 用例通过，vite build 2684 modules；剩 8b 组件库化继续与 8c E2E/打包优化"
+      "note": "P7 第一刀（8a-1）：Node v26.15.1 工具链 + 路由骨架（HashRouter，12 视图 path↔view 双向）、TanStack Query 6 处 setInterval 轮询改 usePolling、Radix Dialog Modal、react-markdown+remark-gfm MarkdownText、Vitest+Testing Library 3 个测试文件 8 用例；vite build 输出 static/（1967 modules）。第二刀（8a-2）：Evaluation.tsx 拆为 pages/evaluation/{shared,CasesTab,ExperimentsTab,CompareTab,RunModal}.tsx；CaseTable/DiffTable 迁 TanStack Table v9；store 拆 slices/（ui/chat/targets/pendingActions/tasks/cron/mcp/skills/system）+ types.ts + immer；api SSE 迁 @microsoft/fetch-event-source（chatApi.stream / recoveryApi.resumeStream）；Sparkline 迁 recharts；新增 sse-api/store-slices/evaluation-tables 3 个测试文件 16 用例，前端 6 文件 24 用例通过，vite build 2684 modules；剩 8b 组件库化继续与 8c E2E/打包优化 第三刀（8b/8c）：Radix Tabs 封装（components/Tabs.tsx，Evaluation TabBar 改用）、sonner 替代自管 toast（删 Toast 组件与 store.toast）、Chat 拆为 pages/chat/{toolCommand,Message,ToolActivity,ApprovalPanel}（607→258 行）、RunModal 迁 react-hook-form + zod、路由 React.lazy + Suspense、vite manualChunks 拆包、STREAM_EVENT_TYPES 13 类 + sse-contract 契约测试；前端 10 文件 35 用例通过，vite build 通过（入口 79KB/gzip 24.5KB，charts 最大 390KB/gzip 113.7KB）；全量 pytest 601 passed / 11 skipped / 750 subtests，selfcheck 24 项；总进度 88.8%。"
     },
     {
       "id": "T",

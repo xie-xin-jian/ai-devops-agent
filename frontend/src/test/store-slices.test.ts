@@ -32,7 +32,12 @@ vi.mock('../api', () => ({
   skillApi: { list: vi.fn(), get: vi.fn() },
 }))
 
+vi.mock('sonner', () => ({
+  toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
+}))
+
 import { chatApi, actionApi } from '../api'
+import { toast } from 'sonner'
 import { useAppStore } from '../store/useAppStore'
 
 const stream = chatApi.stream as unknown as ReturnType<typeof vi.fn>
@@ -55,7 +60,6 @@ beforeEach(() => {
     activeTargetId: '',
     chatSessions: [],
     currentTurn: 0,
-    toast: null,
   })
 })
 
@@ -131,7 +135,7 @@ describe('chat slice sendMessage（store slices + immer）', () => {
     expect(state.isStreaming).toBe(false)
     expect(state.isLoading).toBe(false)
     expect(state.currentStatus).toBe('请求失败')
-    expect(state.toast?.msg).toBe('目标不可用')
+    expect(toast.error).toHaveBeenCalledWith('目标不可用')
   })
 
   it('流式进行中重复发送被忽略', async () => {

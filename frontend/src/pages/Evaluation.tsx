@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
 import {
   Database,
   FlaskConical,
@@ -11,6 +10,8 @@ import { evalApi } from '../api'
 import type { EvalRunPayload } from '../api'
 import { usePolling } from '../lib/query'
 import Button from '../components/Button'
+import { Tabs } from '../components/Tabs'
+import type { TabItem } from '../components/Tabs'
 import { WorkspacePage } from '../components/Workspace'
 import type {
   EvalBatchSummary,
@@ -323,37 +324,19 @@ export function TabBar({
   batchCount: number
   runningCount: number
 }) {
-  const items: { key: Tab; label: string; icon: ReactNode; hint: string }[] = [
+  const items: TabItem<Tab>[] = [
     { key: 'cases', label: '用例库', icon: <Database size={14} />, hint: `${caseCount}` },
     { key: 'experiments', label: '实验', icon: <FlaskConical size={14} />, hint: `${batchCount}` },
     { key: 'compare', label: '对比', icon: <GitCompare size={14} />, hint: runningCount ? '运行中' : '门禁' },
   ]
   return (
-    <div className="mb-5 flex items-center gap-1 border-b border-border-primary">
-      {items.map((item) => {
-        const active = tab === item.key
-        return (
-          <button
-            key={item.key}
-            onClick={() => onChange(item.key)}
-            className={`flex items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-[13px] transition-colors ${
-              active
-                ? 'border-accent-primary font-medium text-text-primary'
-                : 'border-transparent text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            {item.icon}
-            {item.label}
-            <span className="rounded-full bg-bg-tertiary px-1.5 py-0.5 text-[10px] text-text-tertiary">
-              {item.hint}
-            </span>
-          </button>
-        )
-      })}
-      <div className="ml-auto pb-2 text-[11px] text-text-tertiary">
-        改 Prompt / 模型 / 工具策略后，先过评估再合入
-      </div>
-    </div>
+    <Tabs
+      value={tab}
+      onChange={onChange}
+      items={items}
+      ariaLabel="评估视图"
+      extra="改 Prompt / 模型 / 工具策略后，先过评估再合入"
+    />
   )
 }
 

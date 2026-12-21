@@ -1,18 +1,27 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import Layout from './components/Layout'
-import Chat from './pages/Chat'
-import Tasks from './pages/Tasks'
-import Cron from './pages/Cron'
-import Tools from './pages/Tools'
-import MCP from './pages/MCP'
-import Skills from './pages/Skills'
-import PendingActions from './pages/PendingActions'
-import Audit from './pages/Audit'
-import Sandboxes from './pages/Sandboxes'
-import Recovery from './pages/Recovery'
-import Targets from './pages/Targets'
-import Evaluation from './pages/Evaluation'
+
+const Chat = lazy(() => import('./pages/Chat'))
+const Tasks = lazy(() => import('./pages/Tasks'))
+const Cron = lazy(() => import('./pages/Cron'))
+const Tools = lazy(() => import('./pages/Tools'))
+const MCP = lazy(() => import('./pages/MCP'))
+const Skills = lazy(() => import('./pages/Skills'))
+const PendingActions = lazy(() => import('./pages/PendingActions'))
+const Audit = lazy(() => import('./pages/Audit'))
+const Sandboxes = lazy(() => import('./pages/Sandboxes'))
+const Recovery = lazy(() => import('./pages/Recovery'))
+const Targets = lazy(() => import('./pages/Targets'))
+const Evaluation = lazy(() => import('./pages/Evaluation'))
+
+function PageFallback() {
+  return (
+    <div className="flex h-full items-center justify-center text-[12px] text-text-tertiary">
+      加载中…
+    </div>
+  )
+}
 import { useAppStore } from './store/useAppStore'
 import { usePolling } from './lib/query'
 import { VIEW_PATHS, pathForView, viewFromPath, viewFromSearch } from './routes'
@@ -65,7 +74,7 @@ function App() {
 
   return (
     <Routes>
-      <Route element={<Layout><Outlet /></Layout>}>
+      <Route element={<Layout><Suspense fallback={<PageFallback />}><Outlet /></Suspense></Layout>}>
         <Route path="/" element={<Navigate to="/chat" replace />} />
         <Route path="/chat" element={<Chat />} />
         <Route path="/tasks" element={<Tasks />} />

@@ -34,8 +34,27 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
 }
 
 // 对话
+// SSE 事件类型全集：与 contracts/golden/events.json 保持一致（sse-contract 测试校验）
+export const STREAM_EVENT_TYPES = [
+  'cancelled',
+  'compaction',
+  'done',
+  'error',
+  'eval_approval',
+  'eval_exception',
+  'pending_action',
+  'status',
+  'text',
+  'text_delta',
+  'thinking',
+  'tool_result',
+  'tool_use',
+] as const
+
+export type StreamEventType = (typeof STREAM_EVENT_TYPES)[number]
+
 export interface StreamEvent {
-  type: 'status' | 'pending_action' | 'tool_use' | 'tool_result' | 'thinking' | 'text_delta' | 'compaction' | 'done' | 'cancelled' | 'error'
+  type: StreamEventType
   message?: string
   turn?: number
   tool?: string

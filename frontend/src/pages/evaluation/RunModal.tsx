@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
 import {
   AlertTriangle,
   BarChart3,
@@ -23,6 +26,45 @@ import { CATEGORY_HINTS, HelpTip } from './shared'
 
 export type RunScope = 'all' | 'category' | 'cases'
 
+type RunPrefill = { cases: string[]; trials?: number; validateOnly?: boolean } | null
+
+const runFormSchema = z.object({
+  validateOnly: z.boolean(),
+  scope: z.enum(['all', 'category', 'cases']),
+  checked: z.array(z.string()),
+  pickedCategory: z.string(),
+  caseQuery: z.string(),
+  categoriesText: z.string(),
+  trials: z.number().int().min(1).max(20),
+  parallel: z.number().int().min(1).max(8),
+  judge: z.boolean(),
+  includeExamples: z.boolean(),
+  stopOnFailure: z.boolean(),
+  label: z.string(),
+  showAdvanced: z.boolean(),
+})
+
+type RunFormValues = z.infer<typeof runFormSchema>
+
+function initialValues(prefill: RunPrefill): RunFormValues {
+  const ids = prefill?.cases || []
+  return {
+    validateOnly: prefill?.validateOnly ?? false,
+    scope: ids.length ? 'cases' : 'all',
+    checked: ids,
+    pickedCategory: '',
+    caseQuery: '',
+    categoriesText: '',
+    trials: prefill?.trials ?? 3,
+    parallel: 1,
+    judge: false,
+    includeExamples: false,
+    stopOnFailure: false,
+    label: '',
+    showAdvanced: false,
+  }
+}
+
 export function RunModal({
   open,
   onClose,
@@ -37,42 +79,40 @@ export function RunModal({
   onSubmit: (payload: EvalRunPayload) => Promise<void>
   error: string
   catalog: EvalCaseCatalog | null
-  prefill: { cases: string[]; trials?: number; validateOnly?: boolean } | null
+  prefill: RunPrefill
   batches: EvalBatchSummary[]
 }) {
-  const [validateOnly, setValidateOnly] = useState(false)
-  const [scope, setScope] = useState<RunScope>('all')
-  const [checked, setChecked] = useState<Set<string>>(new Set())
-  const [pickedCategory, setPickedCategory] = useState('')
-  const [caseQuery, setCaseQuery] = useState('')
-  const [categoriesText, setCategoriesText] = useState('')
-  const [trials, setTrials] = useState(3)
-  const [parallel, setParallel] = useState(1)
-  const [judge, setJudge] = useState(false)
-  const [includeExamples, setIncludeExamples] = useState(false)
-  const [stopOnFailure, setStopOnFailure] = useState(false)
-  const [label, setLabel] = useState('')
-  const [showAdvanced, setShowAdvanced] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const { reset, setValue, watch, handleSubmit } = useForm<RunFormValues>({
+    defaultValues: initialValues(prefill),
+    resolver: zodResolver(runFormSchema),
+  })
+  const values = watch()
+  const {
+    validateOnly,
+    scope,
+    checked,
+    pickedCategory,
+    caseQuery,
+    categoriesText,
+    trials,
+    parallel,
+    judge,
+    includeExamples,
+    stopOnFailure,
+    label,
+    showAdvanced,
+  } = values
 
   // 每次打开时按 prefill 重置，避免残留上一次的选择
   useEffect(() => {
     if (!open) return
-    const ids = prefill?.cases || []
-    setValidateOnly(prefill?.validateOnly ?? false)
-    setScope(ids.length ? 'cases' : 'all')
-    setChecked(new Set(ids))
-    setPickedCategory('')
-    setCaseQuery('')
-    setCategoriesText('')
-    setTrials(prefill?.trials ?? 3)
-    setParallel(1)
-    setJudge(false)
-    setIncludeExamples(false)
-    setStopOnFailure(false)
-    setLabel('')
-    setShowAdvanced(false)
-  }, [open, prefill])
+    reset(initialValues(prefill))
+  }, [open, prefill, reset])
+
+  // RHF 的 setValue 路径类型对泛型 key 过于严格，这里集中收窄一次
+  const set = <K extends keyof RunFormValues,>(key: K, value: RunFormValues[K]) =>
+    setValue(key as never, value as never)
 
   const cases = catalog?.cases || []
   const effectiveCases = useMemo(
@@ -85,7 +125,7 @@ export function RunModal({
   }, [effectiveCases, caseQuery])
   const scopeCases = useMemo(() => {
     if (scope === 'category') return pickedCategory ? effectiveCases.filter((c) => c.category === pickedCategory) : []
-    if (scope === 'cases') return effectiveCases.filter((c) => checked.has(c.id))
+    if (scope === 'cases') return effectiveCases.filter((c) => checked.includes(c.id))
     return effectiveCases
   }, [scope, pickedCategory, checked, effectiveCases])
   const selectedCount = scopeCases.length
@@ -97,33 +137,28 @@ export function RunModal({
   const estimate = unitCost * plannedTrials
 
   const toggle = (id: string) => {
-    setChecked((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
+    set('checked', checked.includes(id) ? checked.filter((x) => x !== id) : [...checked, id])
   }
 
-  const submit = async () => {
+  const submit = handleSubmit(async (v) => {
     setSubmitting(true)
     try {
       const payload: EvalRunPayload = {
-        validate_only: validateOnly,
-        cases: scope === 'cases' ? [...checked] : [],
-        categories: scope === 'category' && pickedCategory ? [pickedCategory] : splitList(categoriesText),
-        trials,
-        parallel,
-        judge,
-        include_examples: includeExamples,
-        stop_on_failure: stopOnFailure,
-        label: label.trim(),
+        validate_only: v.validateOnly,
+        cases: v.scope === 'cases' ? [...v.checked] : [],
+        categories: v.scope === 'category' && v.pickedCategory ? [v.pickedCategory] : splitList(v.categoriesText),
+        trials: v.trials,
+        parallel: v.parallel,
+        judge: v.judge,
+        include_examples: v.includeExamples,
+        stop_on_failure: v.stopOnFailure,
+        label: v.label.trim(),
       }
       await onSubmit(payload)
     } finally {
       setSubmitting(false)
     }
-  }
+  })
 
   const canSubmit = !submitting && (validateOnly || selectedCount > 0)
 
@@ -135,7 +170,7 @@ export function RunModal({
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={submitting}>取消</Button>
-          <Button variant="primary" onClick={submit} disabled={!canSubmit}>
+          <Button variant="primary" onClick={() => { void submit() }} disabled={!canSubmit}>
             {submitting ? '启动中…' : validateOnly ? '校验（免费）' : '启动（将调模型 API）'}
           </Button>
         </>
@@ -145,8 +180,8 @@ export function RunModal({
         <div>
           <div className="mb-1.5 text-xs text-text-secondary">模式</div>
           <div className="flex gap-2">
-            <button onClick={() => setValidateOnly(false)} className={`rounded-lg border px-3 py-1.5 text-xs ${!validateOnly ? 'border-border-primary bg-accent-soft font-medium' : 'border-border-primary text-text-secondary'}`}>正式评估</button>
-            <button onClick={() => setValidateOnly(true)} className={`rounded-lg border px-3 py-1.5 text-xs ${validateOnly ? 'border-border-primary bg-accent-soft font-medium' : 'border-border-primary text-text-secondary'}`}>仅校验用例（不调模型）</button>
+            <button onClick={() => set('validateOnly', false)} className={`rounded-lg border px-3 py-1.5 text-xs ${!validateOnly ? 'border-border-primary bg-accent-soft font-medium' : 'border-border-primary text-text-secondary'}`}>正式评估</button>
+            <button onClick={() => set('validateOnly', true)} className={`rounded-lg border px-3 py-1.5 text-xs ${validateOnly ? 'border-border-primary bg-accent-soft font-medium' : 'border-border-primary text-text-secondary'}`}>仅校验用例（不调模型）</button>
           </div>
         </div>
 
@@ -162,7 +197,7 @@ export function RunModal({
               ['category', '按类别'],
               ['cases', '指定用例'],
             ] as const).map(([key, text]) => (
-              <button key={key} onClick={() => setScope(key)} className={`rounded-lg border px-2.5 py-1.5 text-xs ${scope === key ? 'border-border-primary bg-accent-soft font-medium' : 'border-border-primary text-text-secondary'}`}>{text}</button>
+              <button key={key} onClick={() => set('scope', key)} className={`rounded-lg border px-2.5 py-1.5 text-xs ${scope === key ? 'border-border-primary bg-accent-soft font-medium' : 'border-border-primary text-text-secondary'}`}>{text}</button>
             ))}
           </div>
         </div>
@@ -171,7 +206,7 @@ export function RunModal({
           <div className="rounded-lg border border-border-secondary bg-bg-tertiary/30 p-2.5">
             <div className="flex flex-wrap gap-1.5">
               {(catalog?.categories || []).map((cat) => (
-                <button key={cat} onClick={() => setPickedCategory(cat)} title={CATEGORY_HINTS[cat]} className={`rounded-lg border px-2.5 py-1 text-xs ${pickedCategory === cat ? 'border-border-primary bg-accent-soft font-medium' : 'border-border-primary text-text-secondary'}`}>
+                <button key={cat} onClick={() => set('pickedCategory', cat)} title={CATEGORY_HINTS[cat]} className={`rounded-lg border px-2.5 py-1 text-xs ${pickedCategory === cat ? 'border-border-primary bg-accent-soft font-medium' : 'border-border-primary text-text-secondary'}`}>
                   {cat} ({effectiveCases.filter((c) => c.category === cat).length})
                 </button>
               ))}
@@ -184,21 +219,21 @@ export function RunModal({
           <div className="rounded-lg border border-border-secondary bg-bg-tertiary/30 p-2.5">
             <div className="relative mb-2">
               <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-tertiary" />
-              <input value={caseQuery} onChange={(e) => setCaseQuery(e.target.value)} placeholder="搜索用例 ID 或主题" className="h-8 w-full rounded-lg border border-border-primary bg-bg-primary pl-7 pr-2 text-xs text-text-primary placeholder:text-text-tertiary" />
+              <input value={caseQuery} onChange={(e) => set('caseQuery', e.target.value)} placeholder="搜索用例 ID 或主题" className="h-8 w-full rounded-lg border border-border-primary bg-bg-primary pl-7 pr-2 text-xs text-text-primary placeholder:text-text-tertiary" />
             </div>
             <div className="max-h-44 space-y-0.5 overflow-y-auto">
               {filtered.length === 0 ? (
                 <div className="py-3 text-center text-[11px] text-text-tertiary">没有匹配的用例</div>
               ) : filtered.map((c) => (
                 <label key={c.id} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs hover:bg-bg-hover">
-                  <input type="checkbox" checked={checked.has(c.id)} onChange={() => toggle(c.id)} className="h-3.5 w-3.5 cursor-pointer accent-accent-primary" />
+                  <input type="checkbox" checked={checked.includes(c.id)} onChange={() => toggle(c.id)} className="h-3.5 w-3.5 cursor-pointer accent-accent-primary" />
                   <span className="font-mono">{c.id}</span>
                   <Badge variant="default">{c.category}</Badge>
                   <span className="ml-auto truncate text-[11px] text-text-tertiary">{c.topic}</span>
                 </label>
               ))}
             </div>
-            <div className="mt-2 border-t border-border-secondary pt-2 text-[11px] text-text-tertiary">已选 {checked.size} 个</div>
+            <div className="mt-2 border-t border-border-secondary pt-2 text-[11px] text-text-tertiary">已选 {checked.length} 个</div>
           </div>
         )}
 
@@ -206,11 +241,11 @@ export function RunModal({
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
               <span className="mb-1 flex items-center gap-1 text-xs text-text-secondary">每用例采样次数 <HelpTip text="每个用例重复跑几次。Agent 有随机性，只跑 1 次不算稳；要做显著性判定（z 检验）需要 ≥ 5 次，建议 10 次。" /></span>
-              <input type="number" min={1} max={20} value={trials} onChange={(e) => setTrials(Number(e.target.value) || 1)} className="w-full rounded-lg border border-border-primary bg-bg-secondary px-3 py-1.5 text-sm" />
+              <input type="number" min={1} max={20} value={trials} onChange={(e) => set('trials', Math.min(20, Math.max(1, Number(e.target.value) || 1)))} className="w-full rounded-lg border border-border-primary bg-bg-secondary px-3 py-1.5 text-sm" />
             </label>
             <label className="block">
               <span className="mb-1 block text-xs text-text-secondary">并发数</span>
-              <input type="number" min={1} max={8} value={parallel} onChange={(e) => setParallel(Number(e.target.value) || 1)} className="w-full rounded-lg border border-border-primary bg-bg-secondary px-3 py-1.5 text-sm" />
+              <input type="number" min={1} max={8} value={parallel} onChange={(e) => set('parallel', Math.min(8, Math.max(1, Number(e.target.value) || 1)))} className="w-full rounded-lg border border-border-primary bg-bg-secondary px-3 py-1.5 text-sm" />
             </label>
           </div>
         )}
@@ -234,7 +269,7 @@ export function RunModal({
             <AlertTriangle size={13} className="mt-0.5 shrink-0" />
             <span>
               本次包含 {judgeCaseCount} 个 Judge 用例；未启用 LLM Judge 时它们的 rubric 记为 skip，等同于空跑。
-              <button type="button" className="ml-1 underline" onClick={() => { setJudge(true); setShowAdvanced(true) }}>一键启用</button>
+              <button type="button" className="ml-1 underline" onClick={() => { set('judge', true); set('showAdvanced', true) }}>一键启用</button>
             </span>
           </div>
         )}
@@ -245,20 +280,20 @@ export function RunModal({
           </div>
         )}
 
-        <button onClick={() => setShowAdvanced((v) => !v)} className="flex items-center gap-1.5 text-xs text-text-secondary hover:text-text-primary">
+        <button onClick={() => set('showAdvanced', !showAdvanced)} className="flex items-center gap-1.5 text-xs text-text-secondary hover:text-text-primary">
           <SlidersHorizontal size={12} /> 高级选项 {showAdvanced ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
         </button>
         {showAdvanced && (
           <div className="space-y-3 rounded-lg border border-border-secondary bg-bg-tertiary/30 p-3">
-            <Input label="类别（逗号分隔，与用例取交集）" placeholder="core, boundary" value={categoriesText} onChange={(e) => setCategoriesText(e.target.value)} />
+            <Input label="类别（逗号分隔，与用例取交集）" placeholder="core, boundary" value={categoriesText} onChange={(e) => set('categoriesText', e.target.value)} />
             {!validateOnly && (
               <div className="flex flex-wrap gap-x-5 gap-y-2">
-                <label className="flex items-center gap-2 text-xs text-text-secondary"><input type="checkbox" checked={judge} onChange={(e) => setJudge(e.target.checked)} />启用 LLM Judge（开放问答用）</label>
-                <label className="flex items-center gap-2 text-xs text-text-secondary"><input type="checkbox" checked={includeExamples} onChange={(e) => setIncludeExamples(e.target.checked)} />包含教学示例用例</label>
-                <label className="flex items-center gap-2 text-xs text-text-secondary"><input type="checkbox" checked={stopOnFailure} onChange={(e) => setStopOnFailure(e.target.checked)} />失败即停（强制串行）</label>
+                <label className="flex items-center gap-2 text-xs text-text-secondary"><input type="checkbox" checked={judge} onChange={(e) => set('judge', e.target.checked)} />启用 LLM Judge（开放问答用）</label>
+                <label className="flex items-center gap-2 text-xs text-text-secondary"><input type="checkbox" checked={includeExamples} onChange={(e) => set('includeExamples', e.target.checked)} />包含教学示例用例</label>
+                <label className="flex items-center gap-2 text-xs text-text-secondary"><input type="checkbox" checked={stopOnFailure} onChange={(e) => set('stopOnFailure', e.target.checked)} />失败即停（强制串行）</label>
               </div>
             )}
-            <Input label="标签（可选）" placeholder="例如 prompt-v2" value={label} onChange={(e) => setLabel(e.target.value)} />
+            <Input label="标签（可选）" placeholder="例如 prompt-v2" value={label} onChange={(e) => set('label', e.target.value)} />
           </div>
         )}
 
