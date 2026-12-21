@@ -109,7 +109,7 @@
       "id": "P2",
       "name": "主循环换 Pydantic AI（真流式、原生 usage、错误恢复）",
       "days": 12.5,
-      "done": 0.9,
+      "done": 0.95,
       "items": [
         {
           "id": "3a",
@@ -155,9 +155,14 @@
           "id": "3d-recovery",
           "title": "Agent 级错误恢复：429/529 重试、fallback 切换、上下文溢出压缩、output-limit 升级",
           "done": true
+        },
+        {
+          "id": "3b-stream-recovery",
+          "label": "流式错误恢复接线（app/core/agent_stream.py + chat.py recovery_state_factory，8 用例）",
+          "done": true
         }
       ],
-      "note": "3a 完成（app/core/agent.py）；3b 适配器完成（app/core/agent_stream.py，6 用例）；3c 完成（app/core/history.py，20 用例）；3b 路由接线完成：app/api/chat.py + app/core/chat_runs.py + app/core/conversation.py（history 先发后流、Last-Event-ID 续传、取消），tests/test_chat_route.py；本轮新增 3d 错误恢复：app/core/recovery.py（429/529 退避重试、fallback 模型切换、上下文溢出压缩/裁剪、output-limit max_tokens 升级、agent 级 summarizer）+ run_agent 接入 recovery_state，22 用例；剩 compaction 线上调参与流式重试接线、Pydantic AI durable execution 下的恢复编排"
+      "note": "3a 完成（app/core/agent.py）；3b 适配器完成（app/core/agent_stream.py，6 用例）；3c 完成（app/core/history.py，20 用例）；3b 路由接线完成：app/api/chat.py + app/core/chat_runs.py + app/core/conversation.py（history 先发后流、Last-Event-ID 续传、取消），tests/test_chat_route.py；本轮新增 3d 错误恢复：app/core/recovery.py（429/529 退避重试、fallback 模型切换、上下文溢出压缩/裁剪、output-limit max_tokens 升级、agent 级 summarizer）+ run_agent 接入 recovery_state，22 用例；剩 compaction 线上调参与流式重试接线、Pydantic AI durable execution 下的恢复编排；本轮完成流式错误恢复接线：app/core/agent_stream.py 在首个事件前对 429/529/prompt_too_long/output_limit 重试/切换/压缩/升级（8 用例，已发事件后不重试），create_chat_router 新增 recovery_state_factory/fallback_model；剩 compaction 线上调参与耐久执行恢复编排"
     },
     {
       "id": "P3",
@@ -246,7 +251,7 @@
       "id": "P5",
       "name": "MCP / 记忆 / 技能换框架实现",
       "days": 7.5,
-      "done": 0.9,
+      "done": 0.96,
       "items": [
         {
           "id": "6a",
@@ -277,15 +282,25 @@
           "id": "6a-sdk-client",
           "label": "官方 MCP SDK 客户端适配 app/mcp/sdk.py（stdio/sse/streamable-http + catalog/调用/错误契约，7 用例）",
           "done": true
+        },
+        {
+          "id": "6a-mcp-toolset",
+          "label": "MCP 工具目录并入 ToolRegistry（app/mcp/toolset.py，7 用例）",
+          "done": true
+        },
+        {
+          "id": "6b-memory-bridge",
+          "label": "记忆后端桥 Local/Mem0/MCP + 动态 instructions 注入（app/memory/bridge.py，7 用例）",
+          "done": true
         }
       ],
-      "note": "记忆契约（24 字段/作用域/六项打分，9 用例）；MCP 传输契约（10 用例，selfcheck 23）；6a 客户端 app/mcp/sdk.py（7 用例）；本轮新增 6a 服务端 app/mcp/server.py（JSON-RPC 2.0 合规子集 + FastAPI 路由）与连接管理 app/mcp/manager.py（超时/重连/错误契约，9 用例），6b 记忆检索 app/memory/retrieval.py（select/extract/readable，top_k/阈值/作用域逐字 parity），6c 技能 app/skills/loader.py（frontmatter 扫描 + list_skills/load_skill 工具化）；剩 MCP catalog 并入 ToolRegistry、Mem0 接线"
+      "note": "记忆契约（24 字段/作用域/六项打分，9 用例）；MCP 传输契约（10 用例，selfcheck 23）；6a 客户端 app/mcp/sdk.py（7 用例）；本轮新增 6a 服务端 app/mcp/server.py（JSON-RPC 2.0 合规子集 + FastAPI 路由）与连接管理 app/mcp/manager.py（超时/重连/错误契约，9 用例），6b 记忆检索 app/memory/retrieval.py（select/extract/readable，top_k/阈值/作用域逐字 parity），6c 技能 app/skills/loader.py（frontmatter 扫描 + list_skills/load_skill 工具化）；剩 MCP catalog 并入 ToolRegistry、Mem0 接线；本轮新增 6a MCP 工具目录并入 ToolRegistry（ToolRegistry.from_items/add_items + app/mcp/toolset.py McpToolbox，7 用例含 Agent 端到端）与 6b 记忆后端桥 app/memory/bridge.py（Local/Mem0/MCP memory + scope 本地复核 + instruction_provider 动态注入，7 用例）；剩把 McpToolbox/MemoryBridge 接入主循环与 chat router"
     },
     {
       "id": "P6",
       "name": "评估换骨架（结构化用例 + 多 trial + 成本）",
       "days": 8.75,
-      "done": 0.88,
+      "done": 0.97,
       "items": [
         {
           "id": "7a",
@@ -306,9 +321,19 @@
           "id": "7b-report",
           "label": "报告契约 + 基线对比 app/evals/report.py、baseline.py（7 用例）",
           "done": true
+        },
+        {
+          "id": "7c-judge",
+          "label": "Pydantic AI judge（EvaluationJudge/PydanticJudge/make_judge_hook，tests/test_eval_judge_gate.py）",
+          "done": true
+        },
+        {
+          "id": "7c-gate",
+          "label": "评估回归闸门 evaluate_gate（与 legacy compare_eval 对拍 + CI exit code）",
+          "done": true
         }
       ],
-      "note": "用例/规则契约 + 报告契约 + 基线对比（Wilson/z 检验，7 用例）；本轮新增 7a 用例加载 app/evals/loader.py（YAML/JSON 目录加载 + schema 校验 + 选择，CasesLoadError）与 7b runner app/evals/runner.py（RunConfig/run_batch/EvalRunner：多 trial、规则评分、usage 记账、报告落盘，与 app/evals/report.py 对接），tests/test_evals_loader_runner.py 16 用例；剩 judge rubric 接线与 CI 回归基线"
+      "note": "用例/规则契约 + 报告契约 + 基线对比（Wilson/z 检验，7 用例）；本轮新增 7a 用例加载 app/evals/loader.py（YAML/JSON 目录加载 + schema 校验 + 选择，CasesLoadError）与 7b runner app/evals/runner.py（RunConfig/run_batch/EvalRunner：多 trial、规则评分、usage 记账、报告落盘，与 app/evals/report.py 对接），tests/test_evals_loader_runner.py 16 用例；剩 judge rubric 接线与 CI 回归基线；本轮新增 7c judge 与回归闸门：app/evals/judge.py（PydanticJudge 走 Pydantic AI Agent，注入防护/脱敏/usage 计价/make_judge_hook 挂 runner）与 app/evals/gate.py（evaluate_gate 复用 baseline 并与 legacy compare_eval 摘要对拍，CLI exit code），15 用例；剩 CI 工作流接入 judge 基线与真实 LLM 基线更新"
     },
     {
       "id": "P7",

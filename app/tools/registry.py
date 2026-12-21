@@ -109,19 +109,54 @@ class ToolRegistry:
     ) -> "ToolRegistry":
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
         items = payload.get("tools") if isinstance(payload, dict) else payload
-        bindings = [
-            ToolBinding(
-                name=str(item.get("name") or ""),
+        registry = cls.from_items(items, guard=guard)
+        if not registry._bindings:
+            raise ValueError(f"empty tool catalog: {path}")
+        return registry
+
+    @classmethod
+    def from_items(
+        cls, items: Iterable[Mapping[str, Any]], *, guard: Any = None
+    ) -> "ToolRegistry":
+        """由 catalog 风格条目（含 MCP 动态条目）构造注册器。"""
+
+        registry = cls((), guard=guard)
+        registry.add_items(items)
+        return registry
+
+    def add_items(
+        self,
+        items: Iterable[Mapping[str, Any]],
+        *,
+        replace: bool = False,
+        skip_existing: bool = False,
+    ) -> list[str]:
+        """把 catalog 风格条目并入当前注册器，返回新增/替换的工具名。
+
+        同名工具默认报错（``ValueError``）；``skip_existing=True`` 时保留既有绑定
+        并跳过（MCP server 刷新重放同一目录用）；``replace=True`` 时覆盖旧绑定。
+        """
+
+        added: list[str] = []
+        for item in items:
+            if not isinstance(item, Mapping):
+                raise ValueError("tool catalog item must be an object")
+            name = str(item.get("name") or "").strip()
+            if not name:
+                raise ValueError("tool catalog item requires a name")
+            if name in self._bindings:
+                if skip_existing:
+                    continue
+                if not replace:
+                    raise ValueError(f"duplicate tool in registry: {name}")
+            self._bindings[name] = ToolBinding(
+                name=name,
                 description=str(item.get("description") or ""),
                 parameters=dict(item.get("parameters") or {}),
                 spec=_spec_from_item(item),
             )
-            for item in items
-        ]
-        registry = cls(bindings, guard=guard)
-        if not registry._bindings:
-            raise ValueError(f"empty tool catalog: {path}")
-        return registry
+            added.append(name)
+        return sorted(set(added))
 
     def list_tools(self) -> list[ToolBinding]:
         return [self._bindings[name] for name in sorted(self._bindings)]

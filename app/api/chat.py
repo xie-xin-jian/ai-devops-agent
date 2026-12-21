@@ -84,6 +84,8 @@ def create_chat_router(
     usage_ledger_factory: Callable[[], RunUsageLedger] | None = None,
     tool_backend: str | None = None,
     new_backend_factory: Callable[[str], Any] | None = None,
+    recovery_state_factory: Callable[[], Any] | None = None,
+    fallback_model: Any = None,
 ) -> APIRouter:
     """构造聊天路由。
 
@@ -173,6 +175,10 @@ def create_chat_router(
         }
         if deferred is not None:
             kwargs["deferred_tool_results"] = deferred
+        if recovery_state_factory is not None:
+            kwargs["recovery_state"] = recovery_state_factory()
+        if fallback_model is not None:
+            kwargs["fallback_model"] = fallback_model
         async for event in iter_agent_events(agent, prompt, **kwargs):
             await run.publish(event)
             event_type = event.get("type")
