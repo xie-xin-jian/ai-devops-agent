@@ -1,3 +1,4 @@
+import { fetchEventSource } from '@microsoft/fetch-event-source'
 import type { Message, Task, CronJob, CronLog, MCPServer, Tool, HealthStatus, StdioMCPConfig, SseMCPConfig, Skill, SkillDetail, Target, TargetBrowserResult, PendingAction } from '../types'
 import type { EvalBatchSummary, EvalReport, EvalComparison, EvalRunStatus, EvalCaseCatalog, EvalMetrics } from '../types/eval'
 
@@ -70,6 +71,60 @@ export interface StreamEvent {
   }
 }
 
+interface SseRequestOptions {
+  method: 'POST'
+  body?: string
+  signal?: AbortSignal
+  errorPrefix: string
+  onSession?: (sessionId: string) => void
+}
+
+// 统一 SSE 客户端：@microsoft/fetch-event-source 负责分帧/重连/abort，
+// 这里只保留既有的错误文案与 session-id 头语义。
+async function openSse(
+  url: string,
+  options: SseRequestOptions,
+  onEvent: (event: StreamEvent) => void
+): Promise<string> {
+  let responseSessionId = ''
+  await fetchEventSource(url, {
+    method: options.method,
+    headers: {
+      'Content-Type': 'application/json',
+      ...authHeaders(),
+    },
+    body: options.body,
+    signal: options.signal,
+    // 页面隐藏时保持连接：聊天流在后台也应继续消费，避免断流后状态错乱。
+    openWhenHidden: true,
+    async onopen(response) {
+      if (!response.ok || !response.body) {
+        const payload = await response.json().catch(() => null)
+        const detail = payload?.detail || payload?.error
+        throw new Error(detail || `${options.errorPrefix}: ${response.status}`)
+      }
+      responseSessionId = response.headers.get('session-id') || ''
+      if (responseSessionId) {
+        options.onSession?.(responseSessionId)
+      }
+    },
+    onmessage(event) {
+      const data = (event.data || '').trim()
+      if (!data || data === '[DONE]') return
+      try {
+        onEvent(JSON.parse(data))
+      } catch {
+        // 忽略无效 JSON 事件
+      }
+    },
+    onerror(error) {
+      // 不重试：把错误原样抛给调用方（AbortError 也走这里）。
+      throw error
+    },
+  })
+  return responseSessionId
+}
+
 export const chatApi = {
   // SSE 流式对话
   stream: (
@@ -80,51 +135,17 @@ export const chatApi = {
     targetId?: string,
     signal?: AbortSignal
   ): Promise<string> => {
-    return fetch('/api/chat/stream', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...authHeaders(),
+    return openSse(
+      '/api/chat/stream',
+      {
+        method: 'POST',
+        body: JSON.stringify({ message, session_id: sessionId, target_id: targetId || null }),
+        signal,
+        errorPrefix: 'Stream请求失败',
+        onSession,
       },
-      body: JSON.stringify({ message, session_id: sessionId, target_id: targetId || null }),
-      signal,
-    }).then(async (res) => {
-      if (!res.ok || !res.body) {
-        const payload = await res.json().catch(() => null)
-        const detail = payload?.detail || payload?.error
-        throw new Error(detail || `Stream请求失败: ${res.status}`)
-      }
-      const responseSessionId = res.headers.get('session-id') || sessionId || ''
-      if (responseSessionId) {
-        onSession(responseSessionId)
-      }
-      const reader = res.body.getReader()
-      const decoder = new TextDecoder()
-      let buffer = ''
-      while (true) {
-        const { value, done } = await reader.read()
-        if (done) break
-        buffer += decoder.decode(value, { stream: true })
-        // SSE 事件分隔符: \n\n
-        const parts = buffer.split('\n\n')
-        buffer = parts.pop() || ''
-        for (const part of parts) {
-          const lines = part.split('\n')
-          for (const line of lines) {
-            const trimmed = line.trim()
-            if (trimmed.startsWith('data:')) {
-              const data = trimmed.slice(5).trim()
-              if (data && data !== '[DONE]') {
-                try {
-                  onEvent(JSON.parse(data))
-                } catch { /* 忽略无效 JSON */ }
-              }
-            }
-          }
-        }
-      }
-      return responseSessionId
-    })
+      onEvent
+    ).then((sid) => sid || sessionId || '')
   },
   sessions: () =>
     request<{
@@ -289,44 +310,11 @@ export const recoveryApi = {
     onEvent: (event: StreamEvent) => void,
     signal?: AbortSignal
   ) => {
-    const res = await fetch(`/api/recovery/runs/${runId}/resume/stream`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...authHeaders(),
-      },
-      signal,
-    })
-    if (!res.ok || !res.body) {
-      const payload = await res.json().catch(() => null)
-      throw new Error(
-        payload?.detail || payload?.error || `恢复失败: ${res.status}`
-      )
-    }
-
-    const reader = res.body.getReader()
-    const decoder = new TextDecoder()
-    let buffer = ''
-    while (true) {
-      const { value, done } = await reader.read()
-      if (done) break
-      buffer += decoder.decode(value, { stream: true })
-      const parts = buffer.split('\n\n')
-      buffer = parts.pop() || ''
-      for (const part of parts) {
-        for (const line of part.split('\n')) {
-          const trimmed = line.trim()
-          if (!trimmed.startsWith('data:')) continue
-          const data = trimmed.slice(5).trim()
-          if (!data || data === '[DONE]') continue
-          try {
-            onEvent(JSON.parse(data))
-          } catch {
-            // Ignore malformed stream events.
-          }
-        }
-      }
-    }
+    await openSse(
+      `/api/recovery/runs/${runId}/resume/stream`,
+      { method: 'POST', signal, errorPrefix: '恢复失败' },
+      onEvent
+    )
   },
 }
 

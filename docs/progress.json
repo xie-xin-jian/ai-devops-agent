@@ -339,7 +339,7 @@
       "id": "P7",
       "name": "前端现代化（可选）",
       "days": 12.5,
-      "done": 0.25,
+      "done": 0.5,
       "items": [
         {
           "id": "8a-1",
@@ -347,12 +347,22 @@
           "done": true
         },
         {
-          "id": "8a",
-          "label": "前端框架与组件库落地（Evaluation 拆分/TanStack Table）",
+          "id": "8a-2",
+          "label": "Evaluation 拆 5 组件 / TanStack Table / Zustand slices+immer / fetch-event-source / recharts",
+          "done": true
+        },
+        {
+          "id": "8b",
+          "label": "前端剩余能力对齐（组件库化继续：Case 详情/运行弹窗/对比视图）",
+          "done": false
+        },
+        {
+          "id": "8c",
+          "label": "前端 E2E/契约测试与打包优化（bundle 拆分）",
           "done": false
         }
       ],
-      "note": "P7 第一刀（8a-1）：Node v26.15.1 工具链 + 路由骨架（HashRouter，12 视图 path↔view 双向）、TanStack Query 6 处 setInterval 轮询改 usePolling、Radix Dialog Modal、react-markdown+remark-gfm MarkdownText、Vitest+Testing Library 3 个测试文件 8 用例；vite build 输出 static/（1967 modules）；剩 Evaluation.tsx 97.7KB 拆 4 组件 + TanStack Table、Zustand slices+immer、fetch-event-source 流、recharts 图表"
+      "note": "P7 第一刀（8a-1）：Node v26.15.1 工具链 + 路由骨架（HashRouter，12 视图 path↔view 双向）、TanStack Query 6 处 setInterval 轮询改 usePolling、Radix Dialog Modal、react-markdown+remark-gfm MarkdownText、Vitest+Testing Library 3 个测试文件 8 用例；vite build 输出 static/（1967 modules）。第二刀（8a-2）：Evaluation.tsx 拆为 pages/evaluation/{shared,CasesTab,ExperimentsTab,CompareTab,RunModal}.tsx；CaseTable/DiffTable 迁 TanStack Table v9；store 拆 slices/（ui/chat/targets/pendingActions/tasks/cron/mcp/skills/system）+ types.ts + immer；api SSE 迁 @microsoft/fetch-event-source（chatApi.stream / recoveryApi.resumeStream）；Sparkline 迁 recharts；新增 sse-api/store-slices/evaluation-tables 3 个测试文件 16 用例，前端 6 文件 24 用例通过，vite build 2684 modules；剩 8b 组件库化继续与 8c E2E/打包优化"
     },
     {
       "id": "T",
